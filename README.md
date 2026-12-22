@@ -1,10 +1,16 @@
-# CyberDeck-PUBLIC-CCTV v2.0.0
+# CyberDeck-PUBLIC-CCTV v2.1.0
 
-Official **SpoofingBrowser Multi-Grid Live International CCTV & Traffic Monitoring HUD** built natively into **CyberDeckOS PROFESSIONAL v2.2.0**.
+**Global Public IP & Multi-Grid 1×1–13×13 Live International CCTV HUD** — built natively for **CyberDeckOS PROFESSIONAL v2.2.0**.
 
-## Features
-- **Configurable `1×1` to `13×13` (`169` simultaneous feeds) Matrix Control-Room Wall** (`2×2`, `3×3`, `4×4`, `5×5`, `6×6`, `8×8`, `10×10`, `13×13` + custom Cols × Rows).
-- **Auto-Detected Global Open Public Traffic & Municipal IP CCTVs:** Singapore LTA (45 expressways), California Caltrans (7 districts / 110 live 30fps HLS + snapshot freeway cams), Hong Kong Transport Dept, Finland Digitraffic (45 Nordic highways), Austin TX (40), Calgary Canada (40), Estonia Tallinn, Iceland Vegagerdin.
-- **24/7 Public Webcams, Volcanoes & Deep-Space Observatories:** Tokyo Shibuya/Shinjuku, Seoul Han River, Sydney Harbour, NYC Times Square/Broadway, London Abbey Road, Venice Grand Canal, Philippines Taal/Mayon/Kanlaon Volcanoes, Hawaii USGS Kilauea/Mauna Loa/Mauna Kea, NASA ISS HD, SOHO, SDO, JMA Himawari-9, NOAA GOES-16/18/19.
-- **Circuit HUD Focus Monitor (`assets/hud/fs-square-frame.png`):** Click any camera tile for full-resolution optical inspection with `◀ / ▶` stepping, live refresh, external open, and `ESC` close.
-- **Authorized Custom/Private IP & Local USB Webcam Preview** stored 100% locally on-device, plus multi-monitor `↗ Detach Monitor` support.
+## Highlights (v2.1.0)
+- **Pure CyberDeckOS Branding:** Removed external `SpoofingBrowser` header link & subtitle branding.
+- **Zero External YouTube / Browser Popups:** Strict PyQt6 `CCTVPage` navigation & popup guard keeps every camera monitor strictly inside the app & Circuit HUD (`fs-square-frame.png`), while preserving multi-monitor `↗ Detach Monitor`.
+- **Real Public IPv4 Address per Camera:** Live parallel DNS resolution (`/api/resolve-hosts` via `socket.getaddrinfo` with DoH fallback) displays every camera server's verified public IPv4 address directly on each tile and inside the Focus Modal — and supports searching by IP address.
+- **500+ Simultaneous Global Public IP & Space Cameras:** Aggregates Hong Kong TD XML, Singapore LTA, California Caltrans (9 districts), Seattle/WSDOT, London UK JamCams, Austin TX, Calgary CA, Finland Digitraffic, Estonia, Iceland, Hawaii USGS Volcanoes, NASA SOHO/SDO/STEREO, JMA Himawari-9 & NOAA GOES-16/18/19 with zero-freeze double-buffered motion (`1.2s`).
+
+## Launch
+```bash
+cyberdeck-cctv
+# Or headless local HTTP UI server:
+python3 cyberdeck_cctv.py --serve-only 8792
+```
