@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#020710">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="preconnect" href="https://wzmedia.dot.ca.gov" crossorigin>
   <link rel="preconnect" href="https://cwwp2.dot.ca.gov" crossorigin>
   <link rel="preconnect" href="https://tdcctv.data.one.gov.hk" crossorigin>
-  <title>CYBERDECK-PUBLIC-CCTV v2.1 — Live Global Public IP &amp; 1x1–13x13 Multi-Grid CCTV HUD</title>
+  <title>CYBERDECK-PUBLIC-CCTV v2.2 — Zero-Freeze Global Live-Motion &amp; Public IP Multi-Grid HUD</title>
   <style>
     :root {
       --bg: #02060f;
@@ -178,7 +177,6 @@
       gap: 6px;
     }
 
-    /* Multi-Grid Matrix (Supports 1x1 up to 13x13 = 169 simultaneous cells!) */
     .monitor-grid {
       flex: 1 1 auto;
       display: grid;
@@ -199,14 +197,13 @@
       min-height: 68px;
       aspect-ratio: 16 / 10;
       contain: layout style paint;
-      transition: border-color 0.12s ease, transform 0.12s ease;
+      transition: border-color 0.12s ease;
     }
 
     .cam-tile:hover {
       border-color: var(--emerald);
-      transform: scale(1.015);
       z-index: 3;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.30);
     }
 
     .tile-media-slot {
@@ -262,10 +259,16 @@
       color: #6ee7b7;
       font-size: 7.2px;
       font-weight: 800;
-      max-width: 52%;
+      max-width: 54%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .cam-badge.motion {
+      border-color: rgba(244, 63, 94, 0.85);
+      color: #fda4af;
+      background: rgba(28, 4, 12, 0.90);
     }
 
     .cam-badge.priv {
@@ -283,7 +286,7 @@
       font-weight: 800;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      max-width: 46%;
+      max-width: 44%;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-left: auto;
@@ -431,39 +434,6 @@
       display: block;
     }
 
-    .yt-shield-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .yt-shield-wrap iframe {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 200%;
-      height: 200%;
-      border: none;
-      transform: translate(-50%, -50%) scale(0.68);
-      pointer-events: none;
-    }
-
-    .yt-shield-wrap.is-focus iframe {
-      position: static;
-      width: 100%;
-      height: 100%;
-      transform: none;
-      pointer-events: none;
-    }
-
-    .yt-shield-glass {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: auto;
-    }
-
     .focus-foot {
       display: flex;
       align-items: center;
@@ -498,13 +468,13 @@
   <div class="wall-shell">
     <header class="wall-topbar">
       <div class="wall-brand">
-        <h1><span>CYBERDECK LIVE INTERNATIONAL CCTV</span> // GLOBAL PUBLIC IP &amp; MULTI-GRID TRAFFIC MONITOR</h1>
-        <p>CyberDeckOS PROFESSIONAL v2.2 · Live Public IPv4 Telemetry per Camera · Configurable 1×1 · 5×5 · 8×8 · 13×13 Simultaneous Matrix · Zero External Browser Popups</p>
+        <h1><span>CYBERDECK LIVE INTERNATIONAL CCTV</span> // ZERO-FREEZE GLOBAL MOTION &amp; PUBLIC IP MONITOR</h1>
+        <p>CyberDeckOS PROFESSIONAL v2.2 · Real Simultaneous Continuous Motion (Native MJPEG + FFmpeg Live Engine) · Real Public IPv4 per Camera · Zero YouTube Popups</p>
       </div>
       <div class="wall-nav-links">
         <button type="button" class="wbtn active" id="btn-open-world" title="Launch CyberWorld 3D OSINT Globe">◎ CyberWorld 3D</button>
         <button type="button" class="wbtn" id="btn-wall-toggle-ctrl" title="Collapse / Expand CCTV Grid &amp; Filter Drawer">✕ Hide Controls</button>
-        <button type="button" class="wbtn active" id="btn-wall-autoplay" title="Automatically play all visible live public IP cameras simultaneously">▶ Auto-Play: ON</button>
+        <button type="button" class="wbtn active" id="btn-wall-autoplay" title="Continuous Live Motion + Zero-Lag Adaptive Refresh">▶ Live Motion: ON</button>
         <button type="button" class="wbtn amber" id="btn-wall-detach" title="Detach into a standalone window for a secondary monitor">↗ Detach Monitor</button>
         <button type="button" class="wbtn" id="btn-wall-fs">⛶ Fullscreen</button>
       </div>
@@ -526,24 +496,24 @@
       <label>Cols: <input type="number" id="inp-cols" min="1" max="13" value="5" style="width:48px;"></label>
       <label>Rows: <input type="number" id="inp-rows" min="1" max="13" value="5" style="width:48px;"></label>
       <select id="sel-cat" aria-label="Camera Category">
-        <option value="ALL">🌍 All Global Public IP &amp; Universe Cameras</option>
+        <option value="ALL">🌍 All Global Live-Motion &amp; Public IP Cameras</option>
+        <option value="MOTION">🎬 Continuous Live Full-Motion Video (JP / PH / KR / US / UK / EU / Space)</option>
+        <option value="ASIA">🌏 Asia-Pacific (Japan / Philippines / Korea / Hong Kong / Singapore / AU)</option>
         <option value="TRAFFIC">🚦 Worldwide Traffic &amp; Street IP CCTVs</option>
+        <option value="AMERICAS">🇺🇸 Americas (California 30fps / Seattle / Austin TX / Calgary / Hawaii)</option>
+        <option value="EUROPE">🇪🇺 Europe &amp; Arctic (London UK Video / Norway MJPEG / Finland / Estonia / Iceland)</option>
         <option value="WEBCAM">🌐 Public Webcams, Volcanoes &amp; Observatories</option>
         <option value="SPACE">🌌 Universe, Solar &amp; Space Satellites</option>
-        <option value="ASIA">🌏 Asia-Pacific (HK / Singapore / Japan / AU)</option>
-        <option value="AMERICAS">🇺🇸 Americas (California / Seattle / Austin TX / Calgary / Hawaii)</option>
-        <option value="EUROPE">🇪🇺 Europe &amp; Arctic (London UK / Finland / Estonia / Iceland / Sweden)</option>
         <option value="PRIVATE">🔐 My Authorized Private / Custom IP &amp; Local Webcam</option>
       </select>
-      <input type="search" id="inp-search" placeholder="Search IP address, country, city, Hong Kong, Singapore, London, California, Finland, space..." style="flex:1;min-width:170px;">
-      <label>Refresh:
+      <input type="search" id="inp-search" placeholder="Search IP, Japan, Tokyo, Philippines, Korea, Hong Kong, Singapore, London, California..." style="flex:1;min-width:170px;">
+      <label>Sync:
         <select id="sel-refresh">
           <option value="0">Manual / Eco</option>
-          <option value="1200" selected>1.2s (Ultra-Smooth Live)</option>
-          <option value="2000">2.0s (Smooth)</option>
-          <option value="3500">3.5s (Balanced)</option>
-          <option value="8000">8s</option>
-          <option value="15000">15s (Eco)</option>
+          <option value="1" selected>Smart Zero-Lag (Recommended)</option>
+          <option value="3000">Fast (3s)</option>
+          <option value="6000">Balanced (6s)</option>
+          <option value="15000">Eco (15s)</option>
         </select>
       </label>
       <button type="button" class="wbtn active" id="btn-add-priv">+ Add Private / Public IP Cam</button>
@@ -552,7 +522,7 @@
     </section>
 
     <div class="wall-status-bar">
-      <span id="status-left">Initializing Global Public IP CCTVs, Live DNS IPv4 Telemetry &amp; Deep-Space Camera Matrix...</span>
+      <span id="status-left">Initializing Zero-Freeze Global Live Motion &amp; Public IPv4 Matrix...</span>
       <div class="wall-pager">
         <button type="button" class="wbtn" id="btn-prev-page">◀ Prev Page</button>
         <span id="page-indicator">Page 1 / 1</span>
@@ -563,7 +533,7 @@
     <main class="monitor-grid" id="monitor-grid" aria-label="Live International CCTV Grid Display"></main>
   </div>
 
-  <!-- Circuit HUD Focus Monitor Modal (fs-square-frame.png — Strictly In-App, Zero External Browser Popups) -->
+  <!-- Circuit HUD Focus Monitor Modal (fs-square-frame.png — Strictly In-App HD Live Motion, Zero Popups) -->
   <div class="focus-backdrop" id="focus-backdrop" hidden>
     <div class="focus-circuit-box">
       <div class="focus-inner">
@@ -594,7 +564,7 @@
 
       var CUSTOM_KEY = 'cyberdeck_cctv_custom_cams_v2';
       var cols = 5, rows = 5, page = 0;
-      var refreshMs = 1200;
+      var refreshMode = 1; // 1 = Smart Zero-Lag Adaptive Cadence
       var autoPlayLive = true;
       var refreshTimer = null;
       var focusIdx = 0;
@@ -607,81 +577,78 @@
       var brokenCamIds = {};
       var hostIpCache = {};
       var pendingIpHosts = {};
+      var activeInflight = 0;
+      var MAX_INFLIGHT = 4; // Strictly prevents CPU/network freezing on VirtualBox!
+      var serverCaps = { ffmpeg: false, ytdlp: false, maxLiveStreams: 8 };
       var canPlayH264Mse = Boolean(
         typeof MediaSource !== 'undefined' &&
         MediaSource.isTypeSupported &&
         MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')
       );
 
-      // 100% VERIFIED INSTANT-LOAD DIRECT PUBLIC IP, GOVERNMENT DOT, OBSERVATORY & SPACE CAMERAS FIRST!
-      // Zero slow/black YouTube iframes blocking Page 1 — every tile plays smoothly & simultaneously!
+      // GLOBAL LIVE FULL-MOTION CAMERAS (Native MJPEG, Server-Side FFmpeg HLS/MP4/YT-DLP Live Motion, Animated PH Satellite + Direct Fast Public IPs!)
       var BASE_CAMS = [
-        // 1. DIRECT PUBLIC TRAFFIC & MUNICIPAL IP CCTVs (ASIA, EUROPE, AMERICAS)
-        { id: 'HK-K107', name: 'Hong Kong · Kowloon Nathan Rd IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG' },
-        { id: 'HK-TC551', name: 'Hong Kong · Tsing Ma Bridge IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG' },
-        { id: 'HK-H421', name: 'Hong Kong · Cross-Harbour Tunnel IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/H421F.JPG' },
-        { id: 'HK-K952', name: 'Hong Kong · Kwun Tong Bypass IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/K952F.JPG' },
-        { id: 'HK-AID01', name: 'Hong Kong · Tolo Highway Incident IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/AID01101.JPG' },
-        { id: 'HK-H207', name: 'Hong Kong · Causeway Bay Victoria Park', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/H207F.JPG' },
-        { id: 'HK-K101', name: 'Hong Kong · Mong Kok Argyle Hub', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/K101F.JPG' },
-        { id: 'HK-ST922', name: 'Hong Kong · Sha Tin Lion Rock Tunnel', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/ST922F.JPG' },
-        { id: 'HK-TW117', name: 'Hong Kong · Tsuen Wan Rd Expressway', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://tdcctv.data.one.gov.hk/TW117F.JPG' },
-        // London UK TfL JamCams (Direct AWS S3 Public Traffic IP Cams)
-        { id: 'UK-LON-1', name: 'UK London · TfL JamCam Central #06502', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'snapshot', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.jpg' },
-        { id: 'UK-LON-2', name: 'UK London · TfL JamCam Piccadilly #06501', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'snapshot', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.jpg' },
-        { id: 'UK-LON-3', name: 'UK London · TfL JamCam Westminster #06600', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'snapshot', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06600.jpg' },
-        { id: 'UK-LON-4', name: 'UK London · TfL JamCam City Hub #04250', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'snapshot', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04250.jpg' },
-        // USA Seattle / Washington State DOT Direct Public IP Cams
-        { id: 'US-WA-1', name: 'USA Seattle · I-5 Express Lanes IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg' },
-        { id: 'US-WA-2', name: 'USA Seattle · I-5 Ship Canal Bridge IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', url: 'https://images.wsdot.wa.gov/nw/005vc16890.jpg' },
-        { id: 'US-WA-3', name: 'USA Seattle · I-90 Floating Bridge IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', url: 'https://images.wsdot.wa.gov/nw/090vc00370.jpg' },
-        // USA California 30fps HLS / Instant JPG Freeway IP Cameras
-        { id: 'CA-HLS-196', name: 'USA LA · I-110 Avenue 26 Off-Ramp', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i110196avenue26offramp/i110196avenue26offramp.jpg' },
-        { id: 'CA-HLS-25', name: 'USA LA · I-5 Meadowdale Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-25.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i525meadowdale/i525meadowdale.jpg' },
-        { id: 'CA-HLS-31', name: 'USA LA · I-5 Zoo Drive Corridor', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-31.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i531zoodrive/i531zoodrive.jpg' },
-        { id: 'CA-HLS-40', name: 'USA LA · I-5 North Burbank Blvd', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-40.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i540northofburbankblvd/i540northofburbankblvd.jpg' },
-        { id: 'CA-HLS-97', name: 'USA LA · SR-170 Oxnard St Interchange', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-097.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/sr17097oxnardst/sr17097oxnardst.jpg' },
-        { id: 'CA-HLS-98', name: 'USA LA · SR-170 Roscoe Blvd', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-098.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/sr17098northofroscoeblvd/sr17098northofroscoeblvd.jpg' },
-        { id: 'CA-HLS-101', name: 'USA Santa Monica · I-10 McClure Tunnel', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-101.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i10101mcclurewest/i10101mcclurewest.jpg' },
-        { id: 'CA-HLS-136', name: 'USA LA · I-10 Fremont Ave Hub', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', url: 'https://wzmedia.dot.ca.gov/D7/CCTV-136.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i10136fremontave/i10136fremontave.jpg' },
-        // Europe & Nordic Direct Traffic IP CCTVs
-        { id: 'EE-014', name: 'Estonia · Tallinn Viru Intersection IP', cat: 'TRAFFIC', reg: 'EUROPE · EE', mode: 'snapshot', url: 'https://ristmikud.tallinn.ee/last/cam014.jpg' },
-        { id: 'EE-001', name: 'Estonia · Tallinn Kristiine Hub IP', cat: 'TRAFFIC', reg: 'EUROPE · EE', mode: 'snapshot', url: 'https://ristmikud.tallinn.ee/last/cam001.jpg' },
-        { id: 'EE-003', name: 'Estonia · Tallinn Russalka Coast IP', cat: 'TRAFFIC', reg: 'EUROPE · EE', mode: 'snapshot', url: 'https://ristmikud.tallinn.ee/last/cam003.jpg' },
-        { id: 'FI-HEL', name: 'Finland · Helsinki Ring I Highway IP', cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', url: 'https://weathercam.digitraffic.fi/C0150201.jpg' },
-        { id: 'FI-ROV', name: 'Finland · Rovaniemi Arctic Circle IP', cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', url: 'https://weathercam.digitraffic.fi/C1250101.jpg' },
-        { id: 'IS-MOS', name: 'Iceland · Reykjavik Mosfellsheidi IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/mosfellsheidi_1.jpg' },
-        { id: 'IS-HEL', name: 'Iceland · Hellisheidi Mountain Pass IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/hellisheidi_1.jpg' },
-        { id: 'IS-REY', name: 'Iceland · Keflavik Airport Highway IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/reykjanesbraut_1.jpg' },
-        { id: 'IS-HOL', name: 'Iceland · North Ring Road Pass IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/holtavorduheidi_1.jpg' },
-        // 2. PUBLIC WEBCAMS, VOLCANOES & ARCTIC OBSERVATORIES (DIRECT IP)
-        { id: 'HKO-CP1', name: 'Public Webcam · HK Central Harbour', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/cp1/latest_CP1.jpg' },
-        { id: 'HKO-IC2', name: 'Public Webcam · HK Tsim Sha Tsui Sky', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/ic2/latest_IC2.jpg' },
-        { id: 'HKO-SLW', name: 'Public Webcam · HK Airport Runway', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/slw/latest_SLW.jpg' },
-        { id: 'SE-KIR', name: 'Observatory · Sweden Kiruna All-Sky', cat: 'WEBCAM', reg: 'EUROPE · SE', mode: 'snapshot', contain: true, url: 'https://www.irf.se/alis/allsky/krn/latest_medium.jpeg' },
-        { id: 'HI-KW', name: 'Volcano Cam · Hawaii Kilauea Caldera', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/KWcam/images/M.jpg' },
-        { id: 'HI-S1', name: 'Volcano Cam · Hawaii Kilauea South Rim', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/S1cam/images/M.jpg' },
-        { id: 'HI-V1', name: 'Volcano Cam · Hawaii Kilauea Vent Pit', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/V1cam/images/M.jpg' },
-        { id: 'HI-B1', name: 'Volcano Cam · Hawaii Kilauea East Rift', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/B1cam/images/M.jpg' },
-        { id: 'HI-F1', name: 'Volcano Cam · Hawaii Kilauea Summit F1', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/F1cam/images/M.jpg' },
-        { id: 'HI-M1', name: 'Volcano Cam · Hawaii Mauna Loa Caldera', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/M1cam/images/M.jpg' },
-        { id: 'HI-M2', name: 'Volcano Cam · Hawaii Mauna Loa North', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/M2cam/images/M.jpg' },
-        { id: 'HI-MK', name: 'Observatory · Mauna Kea Summit Ridge', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', url: 'https://volcanoes.usgs.gov/cams/MKcam/images/M.jpg' },
-        // 3. UNIVERSE, SOLAR, DEEP-SPACE & EARTH-FROM-SPACE CAMERAS
-        { id: 'HIMAWARI9', name: 'Space · JMA Himawari-9 Asia & PH Earth', cat: 'SPACE', reg: 'SPACE · GEO-140E', mode: 'snapshot', contain: true, url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg' },
-        { id: 'GOES16-FD', name: 'Space · NOAA GOES-16 East Earth Full-Disk', cat: 'SPACE', reg: 'SPACE · GEO-75W', mode: 'snapshot', contain: true, url: 'https://cdn.star.nesdis.noaa.gov/GOES16/ABI/FD/GEOCOLOR/678x678.jpg' },
-        { id: 'GOES16-US', name: 'Space · NOAA GOES-16 North America Live', cat: 'SPACE', reg: 'SPACE · US', mode: 'snapshot', url: 'https://cdn.star.nesdis.noaa.gov/GOES16/ABI/CONUS/GEOCOLOR/625x375.jpg' },
-        { id: 'GOES18-FD', name: 'Space · NOAA GOES-18 West Pacific Earth', cat: 'SPACE', reg: 'SPACE · GEO-137W', mode: 'snapshot', contain: true, url: 'https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/678x678.jpg' },
-        { id: 'GOES19-FD', name: 'Space · NOAA GOES-19 Next-Gen Earth', cat: 'SPACE', reg: 'SPACE · GEO', mode: 'snapshot', contain: true, url: 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/678x678.jpg' },
-        { id: 'SOHO-C3', name: 'Universe · SOHO LASCO C3 Deep-Space', cat: 'SPACE', reg: 'SPACE · L1', mode: 'snapshot', contain: true, url: 'https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg' },
-        { id: 'SOHO-C2', name: 'Universe · SOHO LASCO C2 Solar Corona', cat: 'SPACE', reg: 'SPACE · L1', mode: 'snapshot', contain: true, url: 'https://soho.nascom.nasa.gov/data/realtime/c2/512/latest.jpg' },
-        { id: 'SOHO-EIT', name: 'Universe · SOHO EIT 195A Deep-Space Sun', cat: 'SPACE', reg: 'SPACE · L1', mode: 'snapshot', contain: true, url: 'https://soho.nascom.nasa.gov/data/realtime/eit_195/512/latest.jpg' },
-        { id: 'STEREO-A', name: 'Universe · NASA STEREO-Ahead Deep Space', cat: 'SPACE', reg: 'SPACE · HELIO', mode: 'snapshot', contain: true, url: 'https://stereo.gsfc.nasa.gov/beacon/latest_512/ahead_euvi_195_latest.jpg' },
-        { id: 'SDO-171', name: 'Universe · NASA SDO AIA 171A Solar Cam', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg' },
-        { id: 'SDO-304', name: 'Universe · NASA SDO AIA 304A Red Sun', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg' },
-        { id: 'SDO-193', name: 'Universe · NASA SDO AIA 193A Corona', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg' },
-        { id: 'SDO-131', name: 'Universe · NASA SDO AIA 131A Flare Cam', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0131.jpg' },
-        { id: 'SDO-HMI', name: 'Universe · NASA SDO HMI Sunspots', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg' }
+        // 1A. DIRECT NATIVE ZERO-CPU CONTINUOUS MJPEG CAMERAS (Real-time smooth motion straight inside <img>!)
+        { id: 'EU-NO-MJPEG', name: 'Norway · Live Continuous Street MJPEG Cam', cat: 'TRAFFIC', reg: 'EUROPE · NO', mode: 'mjpeg', isMotion: true, url: 'http://77.222.181.11:8080/mjpg/video.mjpg' },
+        { id: 'US-TX-MJPEG', name: 'USA · Live Continuous Direct Public MJPEG', cat: 'TRAFFIC', reg: 'AMERICAS · US', mode: 'mjpeg', isMotion: true, url: 'http://204.106.237.68:88/mjpg/1/video.mjpg' },
+        // 1B. ASIA-PACIFIC LIVE MOTION (Japan, Philippines, South Korea, Australia — server yt-dlp+ffmpeg MJPEG, zero YouTube popups!)
+        { id: 'JP-SHIBUYA', name: 'Japan · Tokyo Shibuya Scramble 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · JP', mode: 'ytlive', isMotion: true, ytId: 'dfVK7ld38Ys', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/dfVK7ld38Ys/hqdefault.jpg' },
+        { id: 'JP-SHINJUKU', name: 'Japan · Tokyo Shinjuku Kabukicho 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · JP', mode: 'ytlive', isMotion: true, ytId: 'DjdUEyjx8GM', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/DjdUEyjx8GM/hqdefault.jpg' },
+        { id: 'PH-TAAL', name: 'Philippines · Taal Volcano Batangas 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · PH', mode: 'ytlive', isMotion: true, ytId: 'yqz0GC-Sd50', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/yqz0GC-Sd50/hqdefault.jpg' },
+        { id: 'PH-MAYON', name: 'Philippines · Mayon Volcano Albay 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · PH', mode: 'ytlive', isMotion: true, ytId: 'UDAZWxehMAI', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/UDAZWxehMAI/hqdefault.jpg' },
+        { id: 'PH-PAGASA', name: 'Philippines · DOST-PAGASA Live Animated Radar', cat: 'WEBCAM', reg: 'ASIA · PH', mode: 'gif', isMotion: true, contain: true, url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif' },
+        { id: 'KR-SEOUL', name: 'South Korea · Seoul Han River 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · KR', mode: 'ytlive', isMotion: true, ytId: 'vk5BHoDxXf0', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/vk5BHoDxXf0/hqdefault.jpg' },
+        { id: 'AU-SYD-LIVE', name: 'Australia · Sydney Harbour Bridge Live IP', cat: 'TRAFFIC', reg: 'ASIA · AU', mode: 'snapshot', cadenceMs: 4500, url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg' },
+        { id: 'AU-SYD-4K', name: 'Australia · Sydney Harbour 24/7 Live', cat: 'WEBCAM', reg: 'ASIA · AU', mode: 'ytlive', isMotion: true, ytId: '5uZa3-RMFos', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/5uZa3-RMFos/hqdefault.jpg' },
+        // 1C. LONDON UK LIVE MOTION TRAFFIC VIDEO LOOPS (TfL JamCams MP4 -> live MJPEG!)
+        { id: 'UK-LON-1', name: 'UK London · TfL Central Traffic Live Video', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'mp4live', isMotion: true, url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.mp4', fallbackImg: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.jpg', cadenceMs: 5000 },
+        { id: 'UK-LON-2', name: 'UK London · TfL Piccadilly Traffic Live Video', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'mp4live', isMotion: true, url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.mp4', fallbackImg: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.jpg', cadenceMs: 5000 },
+        { id: 'UK-LON-3', name: 'UK London · TfL Westminster Live Video', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'mp4live', isMotion: true, url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06600.mp4', fallbackImg: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06600.jpg', cadenceMs: 5000 },
+        { id: 'UK-LON-4', name: 'UK London · TfL City Hub Live Video', cat: 'TRAFFIC', reg: 'EUROPE · UK', mode: 'mp4live', isMotion: true, url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04250.mp4', fallbackImg: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04250.jpg', cadenceMs: 5000 },
+        // 1D. USA CALIFORNIA 30FPS LIVE HLS FREEWAYS (Played continuously via ffmpeg MJPEG or HLS.js!)
+        { id: 'CA-HLS-196', name: 'USA LA · I-110 Avenue 26 Live Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i110196avenue26offramp/i110196avenue26offramp.jpg', cadenceMs: 4000 },
+        { id: 'CA-HLS-25', name: 'USA LA · I-5 Meadowdale Live Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-25.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i525meadowdale/i525meadowdale.jpg', cadenceMs: 4000 },
+        { id: 'CA-HLS-31', name: 'USA LA · I-5 Zoo Drive Live Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-31.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i531zoodrive/i531zoodrive.jpg', cadenceMs: 4000 },
+        { id: 'CA-HLS-40', name: 'USA LA · I-5 Burbank Blvd Live Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-40.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i540northofburbankblvd/i540northofburbankblvd.jpg', cadenceMs: 4000 },
+        { id: 'CA-HLS-97', name: 'USA LA · SR-170 Oxnard Live Freeway', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-097.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/sr17097oxnardst/sr17097oxnardst.jpg', cadenceMs: 4000 },
+        { id: 'CA-HLS-101', name: 'USA Santa Monica · I-10 McClure Live', cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: 'hls', isMotion: true, url: 'https://wzmedia.dot.ca.gov/D7/CCTV-101.stream/playlist.m3u8', fallbackImg: 'https://cwwp2.dot.ca.gov/data/d7/cctv/image/i10101mcclurewest/i10101mcclurewest.jpg', cadenceMs: 4000 },
+        // 1E. GLOBAL 24/7 LANDMARK & SPACE LIVE MOTION
+        { id: 'US-NYCTSQ', name: 'USA · New York Times Square 24/7 Live', cat: 'WEBCAM', reg: 'AMERICAS · US', mode: 'ytlive', isMotion: true, ytId: 'ZxCeWQ3Lcig', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/ZxCeWQ3Lcig/hqdefault.jpg' },
+        { id: 'UK-ABBEY', name: 'UK · London Abbey Road Crossing 24/7 Live', cat: 'WEBCAM', reg: 'EUROPE · GB', mode: 'ytlive', isMotion: true, ytId: 'zMCea32gpmg', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/zMCea32gpmg/hqdefault.jpg' },
+        { id: 'IT-VENICE', name: 'Italy · Venice Grand Canal 24/7 Live', cat: 'WEBCAM', reg: 'EUROPE · IT', mode: 'ytlive', isMotion: true, ytId: 'a1mcaV3Sf9U', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/a1mcaV3Sf9U/hqdefault.jpg' },
+        { id: 'ISS-LIVE', name: 'Orbit · NASA ISS Live HD Earth Video', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'ytlive', isMotion: true, ytId: 'tj4knR4r1UU', host: 'www.youtube.com', fallbackImg: 'https://i.ytimg.com/vi/tj4knR4r1UU/hqdefault.jpg' },
+        // 2. FAST-UPDATING WORLDWIDE DIRECT PUBLIC IP TRAFFIC CAMERAS
+        { id: 'US-WA-1', name: 'USA Seattle · I-5 Express Lanes IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', cadenceMs: 5000, url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg' },
+        { id: 'US-WA-2', name: 'USA Seattle · I-5 Ship Canal Bridge IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', cadenceMs: 5000, url: 'https://images.wsdot.wa.gov/nw/005vc16890.jpg' },
+        { id: 'US-WA-3', name: 'USA Seattle · I-90 Floating Bridge IP', cat: 'TRAFFIC', reg: 'AMERICAS · US-WA', mode: 'snapshot', cadenceMs: 5000, url: 'https://images.wsdot.wa.gov/nw/090vc00370.jpg' },
+        { id: 'HK-K107', name: 'Hong Kong · Kowloon Nathan Rd IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/K107F.JPG' },
+        { id: 'HK-TC551', name: 'Hong Kong · Tsing Ma Bridge IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG' },
+        { id: 'HK-H421', name: 'Hong Kong · Cross-Harbour Tunnel IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/H421F.JPG' },
+        { id: 'HK-K952', name: 'Hong Kong · Kwun Tong Bypass IP', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/K952F.JPG' },
+        { id: 'HK-H207', name: 'Hong Kong · Causeway Bay Victoria Park', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/H207F.JPG' },
+        { id: 'HK-K101', name: 'Hong Kong · Mong Kok Argyle Hub', cat: 'TRAFFIC', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 24000, url: 'https://tdcctv.data.one.gov.hk/K101F.JPG' },
+        { id: 'FI-HEL', name: 'Finland · Helsinki Ring I Highway IP', cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', cadenceMs: 28000, url: 'https://weathercam.digitraffic.fi/C0150201.jpg' },
+        { id: 'FI-ROV', name: 'Finland · Rovaniemi Arctic Circle IP', cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', cadenceMs: 28000, url: 'https://weathercam.digitraffic.fi/C1250101.jpg' },
+        { id: 'IS-MOS', name: 'Iceland · Reykjavik Mosfellsheidi IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', cadenceMs: 12000, url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/mosfellsheidi_1.jpg' },
+        { id: 'IS-HEL', name: 'Iceland · Hellisheidi Mountain Pass IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', cadenceMs: 12000, url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/hellisheidi_1.jpg' },
+        { id: 'IS-REY', name: 'Iceland · Keflavik Airport Highway IP', cat: 'TRAFFIC', reg: 'EUROPE · IS', mode: 'snapshot', cadenceMs: 12000, url: 'https://www.vegagerdin.is/vgdata/vefmyndavelar/reykjanesbraut_1.jpg' },
+        // 3. PUBLIC WEBCAMS, VOLCANOES & OBSERVATORIES
+        { id: 'HKO-CP1', name: 'Public Webcam · HK Central Harbour', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 25000, url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/cp1/latest_CP1.jpg' },
+        { id: 'HKO-IC2', name: 'Public Webcam · HK Tsim Sha Tsui Sky', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 25000, url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/ic2/latest_IC2.jpg' },
+        { id: 'HKO-SLW', name: 'Public Webcam · HK Airport Runway', cat: 'WEBCAM', reg: 'ASIA · HK', mode: 'snapshot', cadenceMs: 25000, url: 'https://www.hko.gov.hk/wxinfo/aws/hko_mica/slw/latest_SLW.jpg' },
+        { id: 'SE-KIR', name: 'Observatory · Sweden Kiruna All-Sky', cat: 'WEBCAM', reg: 'EUROPE · SE', mode: 'snapshot', cadenceMs: 30000, contain: true, url: 'https://www.irf.se/alis/allsky/krn/latest_medium.jpeg' },
+        { id: 'HI-KW', name: 'Volcano Cam · Hawaii Kilauea Caldera', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', cadenceMs: 15000, url: 'https://volcanoes.usgs.gov/cams/KWcam/images/M.jpg' },
+        { id: 'HI-S1', name: 'Volcano Cam · Hawaii Kilauea South Rim', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', cadenceMs: 15000, url: 'https://volcanoes.usgs.gov/cams/S1cam/images/M.jpg' },
+        { id: 'HI-V1', name: 'Volcano Cam · Hawaii Kilauea Vent Pit', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', cadenceMs: 15000, url: 'https://volcanoes.usgs.gov/cams/V1cam/images/M.jpg' },
+        { id: 'HI-M1', name: 'Volcano Cam · Hawaii Mauna Loa Caldera', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', cadenceMs: 15000, url: 'https://volcanoes.usgs.gov/cams/M1cam/images/M.jpg' },
+        { id: 'HI-MK', name: 'Observatory · Mauna Kea Summit Ridge', cat: 'WEBCAM', reg: 'AMERICAS · US-HI', mode: 'snapshot', cadenceMs: 15000, url: 'https://volcanoes.usgs.gov/cams/MKcam/images/M.jpg' },
+        // 4. UNIVERSE, SOLAR, DEEP-SPACE & EARTH-FROM-SPACE SATELLITES
+        { id: 'HIMAWARI9', name: 'Space · JMA Himawari-9 Asia & PH Earth', cat: 'SPACE', reg: 'SPACE · GEO-140E', mode: 'snapshot', cadenceMs: 60000, contain: true, url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg' },
+        { id: 'GOES16-FD', name: 'Space · NOAA GOES-16 East Earth Full-Disk', cat: 'SPACE', reg: 'SPACE · GEO-75W', mode: 'snapshot', cadenceMs: 60000, contain: true, url: 'https://cdn.star.nesdis.noaa.gov/GOES16/ABI/FD/GEOCOLOR/678x678.jpg' },
+        { id: 'GOES18-FD', name: 'Space · NOAA GOES-18 West Pacific Earth', cat: 'SPACE', reg: 'SPACE · GEO-137W', mode: 'snapshot', cadenceMs: 60000, contain: true, url: 'https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/678x678.jpg' },
+        { id: 'SOHO-C3', name: 'Universe · SOHO LASCO C3 Deep-Space', cat: 'SPACE', reg: 'SPACE · L1', mode: 'snapshot', cadenceMs: 90000, contain: true, url: 'https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg' },
+        { id: 'SDO-171', name: 'Universe · NASA SDO AIA 171A Solar Cam', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', cadenceMs: 90000, contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg' },
+        { id: 'SDO-304', name: 'Universe · NASA SDO AIA 304A Red Sun', cat: 'SPACE', reg: 'SPACE · ORBIT', mode: 'snapshot', cadenceMs: 90000, contain: true, url: 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg' }
       ];
 
       function mk(tag, attrs, kids) {
@@ -698,9 +665,7 @@
         return n;
       }
 
-      function isSafeHttpUrl(u) {
-        return /^https?:\/\//i.test(String(u || '').trim());
-      }
+      function isSafeHttpUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
 
       function isMjpegUrl(u) {
         var s = String(u || '').toLowerCase();
@@ -710,13 +675,9 @@
       function extractCamHost(c) {
         if (!c) return '';
         if (c.host) return String(c.host).toLowerCase();
-        var raw = c.fallbackImg || c.url || '';
+        var raw = c.url || c.fallbackImg || '';
         if (!raw) return '';
-        try {
-          return String(new URL(raw).hostname || '').toLowerCase();
-        } catch (_e) {
-          return '';
-        }
+        try { return String(new URL(raw).hostname || '').toLowerCase(); } catch (_e) { return ''; }
       }
 
       function getCamIp(c) {
@@ -735,7 +696,6 @@
           var ip = hostIpCache[h] || '';
           if (ip) els[i].textContent = 'IP ' + ip;
         }
-        // Also refresh Focus Modal footer if open
         if (!document.getElementById('focus-backdrop').hidden && focusList[focusIdx]) {
           var fc = focusList[focusIdx];
           var fHost = extractCamHost(fc);
@@ -753,17 +713,13 @@
         (hosts || []).forEach(function (h) {
           var cl = String(h || '').toLowerCase().trim();
           if (!cl || seen[cl] || hostIpCache[cl] || pendingIpHosts[cl]) return;
-          if (/^\d{1,3}(\.\d{1,3}){3}$/.test(cl)) {
-            hostIpCache[cl] = cl;
-            return;
-          }
+          if (/^\d{1,3}(\.\d{1,3}){3}$/.test(cl)) { hostIpCache[cl] = cl; return; }
           seen[cl] = true;
           pendingIpHosts[cl] = true;
           missing.push(cl);
         });
         if (!missing.length) return;
 
-        // Primary: native Python loopback DNS resolver (/api/resolve-hosts — instant, zero-CORS!)
         fetch('/api/resolve-hosts?hosts=' + encodeURIComponent(missing.join(',')))
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
@@ -778,17 +734,13 @@
             throw new Error('fallback');
           })
           .catch(function () {
-            // Standalone browser fallback: Google Public DNS-over-HTTPS (real public A records)
             missing.forEach(function (h) {
               fetch('https://dns.google/resolve?name=' + encodeURIComponent(h) + '&type=A')
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (d) {
                   var ans = (d && Array.isArray(d.Answer)) ? d.Answer : [];
                   for (var a = 0; a < ans.length; a++) {
-                    if (ans[a] && ans[a].type === 1 && ans[a].data) {
-                      hostIpCache[h] = String(ans[a].data);
-                      break;
-                    }
+                    if (ans[a] && ans[a].type === 1 && ans[a].data) { hostIpCache[h] = String(ans[a].data); break; }
                   }
                   delete pendingIpHosts[h];
                   updateIpBadgesInDom();
@@ -811,14 +763,16 @@
           var arr = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
           return Array.isArray(arr) ? arr.map(function (c, i) {
             var u = c.streamUrl || c.url || '';
+            var mj = Boolean(c.isMjpeg || isMjpegUrl(u));
             return {
               id: c.id || ('PRIV-' + i),
               name: c.name || 'Authorized Private IP Cam',
               cat: 'PRIVATE',
               reg: 'PRIVATE · ' + (c.region || 'IP'),
-              mode: c.mode === 'hls' ? 'hls' : (c.mode === 'iframe' ? 'iframe' : 'snapshot'),
+              mode: mj ? 'mjpeg' : (c.mode === 'hls' ? 'hls' : 'snapshot'),
+              isMotion: mj || c.mode === 'hls',
+              cadenceMs: 3000,
               url: u,
-              isMjpeg: Boolean(c.isMjpeg || isMjpegUrl(u)),
               isPrivate: true
             };
           }).filter(function (x) { return isSafeHttpUrl(x.url); }) : [];
@@ -840,6 +794,8 @@
         var seen = {};
         return all.filter(function (c) {
           if (!c || !c.id || seen[c.id] || brokenCamIds[c.id]) return false;
+          // Hide ytlive if server has neither yt-dlp nor fallback thumbnail
+          if (c.mode === 'ytlive' && !serverCaps.ytdlp && !c.fallbackImg) return false;
           seen[c.id] = true;
           return true;
         });
@@ -849,6 +805,7 @@
         var cat = document.getElementById('sel-cat').value;
         var q = String(document.getElementById('inp-search').value || '').trim().toLowerCase();
         return getAllCams().filter(function (c) {
+          if (cat === 'MOTION' && !c.isMotion && c.mode !== 'mjpeg' && c.mode !== 'hls' && c.mode !== 'mp4live' && c.mode !== 'ytlive' && c.mode !== 'gif') return false;
           if (cat === 'TRAFFIC' && c.cat !== 'TRAFFIC') return false;
           if (cat === 'WEBCAM' && c.cat !== 'WEBCAM') return false;
           if (cat === 'SPACE' && c.cat !== 'SPACE') return false;
@@ -866,13 +823,23 @@
         });
       }
 
-      function camThumbUrl(c, bust) {
-        var u = c.fallbackImg || c.url || '';
-        if (!u) return '';
-        if (bust && (c.mode === 'snapshot' || (c.mode === 'hls' && !canPlayH264Mse))) {
-          return u + (u.indexOf('?') !== -1 ? '&' : '?') + 't=' + bust;
+      function buildServerMotionUrl(c, isFocus) {
+        var w = isFocus ? 640 : 320;
+        var fps = isFocus ? 10 : 4;
+        if (c.mode === 'mjpeg' && isSafeHttpUrl(c.url)) return c.url;
+        if (c.mode === 'gif' && isSafeHttpUrl(c.url)) return c.url;
+        if (c.mode === 'ytlive' && c.ytId && serverCaps.ffmpeg && serverCaps.ytdlp) {
+          return '/api/yt-mjpeg?v=' + encodeURIComponent(c.ytId) + '&w=' + w + '&fps=' + fps;
         }
-        return u;
+        if ((c.mode === 'hls' || c.mode === 'mp4live') && isSafeHttpUrl(c.url) && serverCaps.ffmpeg) {
+          return '/api/live-mjpeg?url=' + encodeURIComponent(c.url) + '&w=' + w + '&fps=' + fps + (c.mode === 'mp4live' ? '&loop=1' : '');
+        }
+        return '';
+      }
+
+      function camPosterUrl(c) {
+        if (c.mode === 'mjpeg' || c.mode === 'gif') return c.url || '';
+        return c.fallbackImg || c.url || '';
       }
 
       var staggerTimers = [];
@@ -892,20 +859,14 @@
         var s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';
         s.async = true;
-        s.onload = function () {
-          hlsLoading = false;
-          while (hlsLoadCallbacks.length) { try { hlsLoadCallbacks.shift()(window.Hls || null); } catch (_e) {} }
-        };
-        s.onerror = function () {
-          hlsLoading = false;
-          while (hlsLoadCallbacks.length) { try { hlsLoadCallbacks.shift()(null); } catch (_e) {} }
-        };
+        s.onload = function () { hlsLoading = false; while (hlsLoadCallbacks.length) { try { hlsLoadCallbacks.shift()(window.Hls || null); } catch (_e) {} } };
+        s.onerror = function () { hlsLoading = false; while (hlsLoadCallbacks.length) { try { hlsLoadCallbacks.shift()(null); } catch (_e) {} } };
         document.head.appendChild(s);
       }
 
       function refreshSgLtaMap() {
         var now = Date.now();
-        if (sgFetching || (now - sgLastFetchMs) < 12000) return;
+        if (sgFetching || (now - sgLastFetchMs) < 16000) return;
         sgFetching = true;
         sgLastFetchMs = now;
         fetch('https://api.data.gov.sg/v1/transport/traffic-images')
@@ -913,9 +874,7 @@
           .then(function (d) {
             var arr = (d && d.items && d.items[0] && d.items[0].cameras) || [];
             for (var i = 0; i < arr.length; i++) {
-              if (arr[i] && arr[i].camera_id && arr[i].image) {
-                sgFreshUrlMap[String(arr[i].camera_id)] = String(arr[i].image);
-              }
+              if (arr[i] && arr[i].camera_id && arr[i].image) sgFreshUrlMap[String(arr[i].camera_id)] = String(arr[i].image);
             }
           })
           .catch(function () {})
@@ -935,12 +894,17 @@
               if (en.isIntersecting) visibleTileSet.add(en.target);
               else visibleTileSet.delete(en.target);
             });
-          }, { rootMargin: '160px' })
+          }, { rootMargin: '140px' })
         : null;
 
       function clearStaggerTimers() {
         while (staggerTimers.length) clearTimeout(staggerTimers.pop());
         destroyTileHls();
+        // Release active MJPEG connections cleanly before rerendering
+        var oldStreams = document.querySelectorAll('#monitor-grid img.tile-live-layer');
+        for (var i = 0; i < oldStreams.length; i++) {
+          oldStreams[i].src = '';
+        }
       }
 
       function renderGrid() {
@@ -950,36 +914,14 @@
         var grid = document.getElementById('monitor-grid');
         var list = getFilteredCams();
         var perPage = Math.max(1, cols * rows);
-        var isCompactDevice = window.innerWidth <= 900;
-        var maxLiveHls = canPlayH264Mse ? (isCompactDevice ? Math.min(perPage, 4) : Math.min(perPage, 10)) : 0;
+        var maxServerMotion = Math.min(perPage, Math.max(6, (serverCaps.maxLiveStreams || 14) - 2));
 
-        // Interleave worldwide regions smoothly across Page 1 so Asia + Europe + Americas + Space all appear live together!
+        // On ALL view, weave Live Continuous Motion cams (JP, PH, KR, UK, US, NO) right into the top of Page 1 alongside Global IP Cams!
         if (autoPlayLive && !String(document.getElementById('inp-search').value || '').trim() && document.getElementById('sel-cat').value === 'ALL') {
           var privL = list.filter(function (c) { return Boolean(c.isPrivate); });
-          var pubL = list.filter(function (c) { return !c.isPrivate; });
-          var asiaL = pubL.filter(function (c) { return String(c.reg || '').indexOf('ASIA') !== -1; });
-          var amerL = pubL.filter(function (c) { return String(c.reg || '').indexOf('AMERICAS') !== -1; });
-          var euroL = pubL.filter(function (c) { return String(c.reg || '').indexOf('EUROPE') !== -1; });
-          var spaceL = pubL.filter(function (c) { return c.cat === 'SPACE'; });
-          var restL = pubL.filter(function (c) {
-            var r = String(c.reg || '');
-            return r.indexOf('ASIA') === -1 && r.indexOf('AMERICAS') === -1 && r.indexOf('EUROPE') === -1 && c.cat !== 'SPACE';
-          });
-          var buckets = [asiaL, amerL, euroL, spaceL, restL];
-          var ptrs = [0, 0, 0, 0, 0];
-          var interleaved = privL.slice();
-          var progress = true;
-          while (progress) {
-            progress = false;
-            for (var b = 0; b < buckets.length; b++) {
-              var take = (b === 3) ? 1 : 2;
-              for (var t = 0; t < take && ptrs[b] < buckets[b].length; t++) {
-                interleaved.push(buckets[b][ptrs[b]++]);
-                progress = true;
-              }
-            }
-          }
-          list = interleaved;
+          var motL = list.filter(function (c) { return !c.isPrivate && (c.isMotion || c.mode === 'mjpeg' || c.mode === 'gif' || c.mode === 'hls' || c.mode === 'mp4live' || c.mode === 'ytlive'); });
+          var restL = list.filter(function (c) { return !c.isPrivate && !c.isMotion && c.mode !== 'mjpeg' && c.mode !== 'gif' && c.mode !== 'hls' && c.mode !== 'mp4live' && c.mode !== 'ytlive'; });
+          list = privL.concat(motL, restL);
         }
 
         var totalPages = Math.max(1, Math.ceil(list.length / perPage));
@@ -993,14 +935,9 @@
         grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
         grid.classList.toggle('is-dense', cols >= 7 || rows >= 7);
 
-        document.getElementById('page-indicator').textContent = 'Page ' + (page + 1) + ' / ' + totalPages;
-        document.getElementById('status-left').textContent =
-          'MATRIX ' + cols + '×' + rows + ' (ALL ' + slice.length + ' LIVE SIMULTANEOUSLY · ' + list.length + ' matched / ' + getAllCams().length + ' global cams) · Auto-Play: ' + (autoPlayLive ? 'ZERO-FREEZE LIVE ON' : 'PAUSED') + ' · Global IP Feeds: ' + dynamicCams.length + ' · Private: ' + loadPrivateCams().length;
-
-        var bust = Math.floor(Date.now() / Math.max(1500, refreshMs || 1500));
-        var pendingMounts = [];
-        var liveHlsPlanned = 0;
-        var needsHls = false;
+        var motionBudgetUsed = 0;
+        var pendingMotion = [];
+        var pendingNativeHls = [];
         var hostsToResolve = [];
 
         grid.textContent = '';
@@ -1012,17 +949,28 @@
         var frag = document.createDocumentFragment();
         slice.forEach(function (c, i) {
           var isSpace = c.cat === 'SPACE';
-          var isMj = Boolean(c.isMjpeg || isMjpegUrl(c.url));
           var sgId = c.sgCameraId || (String(c.id || '').indexOf('SG-') === 0 ? String(c.id).slice(3) : '');
-          var src = (sgId && sgFreshUrlMap[sgId]) ? sgFreshUrlMap[sgId] : camThumbUrl(c, (isSpace || isMj || sgId) ? 0 : bust);
-          var modeTag = 'LIVE';
-          if (autoPlayLive && canPlayH264Mse && c.mode === 'hls' && c.url && liveHlsPlanned < maxLiveHls) {
-            liveHlsPlanned++;
-            needsHls = true;
-            modeTag = '30FPS';
-            pendingMounts.push({ idx: i, kind: 'hls', cam: c });
-          } else if (isMj) {
-            modeTag = 'MJPEG';
+          var isNativeDirectMotion = (c.mode === 'mjpeg' || c.mode === 'gif');
+          var wantsServerMotion = autoPlayLive && !isNativeDirectMotion && (c.mode === 'ytlive' || c.mode === 'mp4live' || (c.mode === 'hls' && (!canPlayH264Mse || c.serverOnlyHls)));
+          var motionUrl = '';
+          var modeTag = 'IP LIVE';
+          var isMotionActive = false;
+
+          if (autoPlayLive && isNativeDirectMotion) {
+            modeTag = c.mode === 'gif' ? 'LIVE RADAR' : 'LIVE MJPEG';
+            isMotionActive = true;
+          } else if (autoPlayLive && c.mode === 'hls' && canPlayH264Mse && !c.serverOnlyHls && pendingNativeHls.length < 8) {
+            modeTag = 'LIVE 30FPS';
+            isMotionActive = true;
+            pendingNativeHls.push({ idx: i, cam: c });
+          } else if (wantsServerMotion && motionBudgetUsed < maxServerMotion) {
+            motionUrl = buildServerMotionUrl(c, false);
+            if (motionUrl) {
+              motionBudgetUsed++;
+              modeTag = 'LIVE MOTION';
+              isMotionActive = true;
+              pendingMotion.push({ idx: i, url: motionUrl });
+            }
           }
 
           var camHost = extractCamHost(c);
@@ -1032,19 +980,22 @@
           }
           var resolvedIp = getCamIp(c);
 
-          var snapBase = c.fallbackImg || (c.mode === 'snapshot' ? c.url : '') || '';
+          var posterSrc = (sgId && sgFreshUrlMap[sgId]) ? sgFreshUrlMap[sgId] : camPosterUrl(c);
+          var snapBase = isNativeDirectMotion ? '' : (c.fallbackImg || (c.mode === 'snapshot' ? c.url : '') || '');
+          var cadence = Number(c.cadenceMs || (isSpace ? 60000 : 12000));
+
           var slot = mk('div', { className: 'tile-media-slot', id: 'tile-slot-' + i });
           var im = null;
-          if (src) {
+          if (posterSrc) {
             im = mk('img', {
               className: 'tile-poster-bg',
-              src: src,
+              src: posterSrc,
               'data-snap-base': snapBase,
               'data-cam-id': c.id,
               'data-sg-id': sgId,
-              'data-space': isSpace ? '1' : '0',
-              'data-mjpeg': isMj ? '1' : '0',
-              loading: i < 36 ? 'eager' : 'lazy',
+              'data-cadence': String(cadence),
+              'data-motion': isMotionActive ? '1' : '0',
+              loading: i < 25 ? 'eager' : 'lazy',
               decoding: 'async',
               referrerpolicy: 'no-referrer',
               alt: c.name
@@ -1055,7 +1006,7 @@
           }
 
           var badge = mk('span', {
-            className: 'cam-badge' + (c.isPrivate ? ' priv' : ''),
+            className: 'cam-badge' + (c.isPrivate ? ' priv' : (isMotionActive ? ' motion' : '')),
             text: '● ' + modeTag + ' · ' + (c.reg || c.cat)
           });
           var ipBadge = mk('span', {
@@ -1079,7 +1030,7 @@
             className: 'cam-tile' + (c.contain ? ' contain-fit' : ''),
             tabindex: '0',
             'data-tile': String(i),
-            title: 'Click to inspect inside Circuit HUD · ' + c.name + (resolvedIp ? (' · Public IP: ' + resolvedIp) : '')
+            title: 'Click for HD Live Motion inside Circuit HUD · ' + c.name + (resolvedIp ? (' · Public IP: ' + resolvedIp) : '')
           }, [slot, topRow, foot]);
 
           tile.addEventListener('click', function () {
@@ -1090,12 +1041,6 @@
             if (tileObserver) tileObserver.observe(im);
             else visibleTileSet.add(im);
             var healTile = function () {
-              var base = im.getAttribute('data-snap-base') || '';
-              if (!im.dataset.retriedBare && base && im.src !== base) {
-                im.dataset.retriedBare = '1';
-                im.src = base;
-                return;
-              }
               var cid = im.getAttribute('data-cam-id');
               if (cid) brokenCamIds[cid] = true;
               if (backupCursor < backupPool.length) {
@@ -1104,13 +1049,14 @@
                 var repSg = rep.sgCameraId || (String(rep.id || '').indexOf('SG-') === 0 ? String(rep.id).slice(3) : '');
                 var repHost = extractCamHost(rep);
                 var repIp = getCamIp(rep);
-                im.dataset.retriedBare = '0';
                 im.setAttribute('data-cam-id', rep.id);
                 im.setAttribute('data-snap-base', rep.fallbackImg || rep.url || '');
                 im.setAttribute('data-sg-id', repSg);
-                im.setAttribute('data-space', rep.cat === 'SPACE' ? '1' : '0');
+                im.setAttribute('data-cadence', String(rep.cadenceMs || 18000));
+                im.setAttribute('data-motion', '0');
                 foot.textContent = rep.name;
-                badge.textContent = '● LIVE · ' + (rep.reg || rep.cat);
+                badge.className = 'cam-badge';
+                badge.textContent = '● IP LIVE · ' + (rep.reg || rep.cat);
                 ipBadge.setAttribute('data-ip-host', repHost);
                 ipBadge.textContent = repIp ? ('IP ' + repIp) : 'IP SYNC...';
                 if (repHost) resolveHostsLive([repHost]);
@@ -1120,21 +1066,41 @@
               }
             };
             im.addEventListener('error', healTile);
-            im.addEventListener('load', function () { if (im.naturalWidth > 0 && im.naturalWidth < 32) healTile(); });
           }
 
           frag.appendChild(tile);
         });
         grid.appendChild(frag);
 
-        // Immediately resolve real Public IPv4 addresses for every camera host on screen!
+        document.getElementById('page-indicator').textContent = 'Page ' + (page + 1) + ' / ' + totalPages;
+        document.getElementById('status-left').textContent =
+          'MATRIX ' + cols + '×' + rows + ' (' + slice.length + ' LIVE · ' + (motionBudgetUsed + pendingNativeHls.length + slice.filter(function (x) { return x.mode === 'mjpeg' || x.mode === 'gif'; }).length) + ' FULL-MOTION STREAMS · ' + list.length + ' matched / ' + getAllCams().length + ' global) · Engine: ' + (serverCaps.ffmpeg ? 'FFMPEG LIVE MJPEG ZERO-FREEZE' : 'NATIVE ADAPTIVE');
+
         resolveHostsLive(hostsToResolve);
 
-        // Native GPU-decoded 30fps HLS video overlay (only when engine supports H.264 MSE; otherwise smooth live JPG!)
-        var hlsJobs = pendingMounts.filter(function (j) { return j.kind === 'hls'; });
-        if (needsHls && hlsJobs.length && canPlayH264Mse) {
+        // Stagger server-side FFmpeg/YT-DLP Live Motion MJPEG streams gently (220ms apart = ZERO stutter!)
+        pendingMotion.forEach(function (job, jIdx) {
+          var tid = setTimeout(function () {
+            if (!autoPlayLive || document.hidden) return;
+            var slot = document.getElementById('tile-slot-' + job.idx);
+            if (!slot) return;
+            var liveImg = mk('img', {
+              className: 'tile-live-layer',
+              src: job.url,
+              alt: 'Live Motion Stream'
+            });
+            liveImg.style.cssText = 'opacity:0;transition:opacity 0.25s ease;';
+            liveImg.onload = function () { liveImg.style.opacity = '1'; };
+            liveImg.onerror = function () { try { liveImg.remove(); } catch (_e) {} };
+            slot.appendChild(liveImg);
+          }, 120 + jIdx * 240);
+          staggerTimers.push(tid);
+        });
+
+        // Native GPU-decoded HLS.js when running inside H.264-capable browser
+        if (pendingNativeHls.length && canPlayH264Mse) {
           loadHlsJsOnce(function (HlsLib) {
-            hlsJobs.forEach(function (job, hi) {
+            pendingNativeHls.forEach(function (job, hi) {
               var tid = setTimeout(function () {
                 if (!autoPlayLive || document.hidden) return;
                 var slot = document.getElementById('tile-slot-' + job.idx);
@@ -1144,33 +1110,18 @@
                 vid.autoplay = true;
                 vid.muted = true;
                 vid.playsInline = true;
-                vid.setAttribute('playsinline', '');
-                vid.setAttribute('muted', '');
                 vid.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 0.25s ease;';
                 slot.appendChild(vid);
-                var dropped = false;
-                function dropToSnap() {
-                  if (dropped) return;
-                  dropped = true;
-                  try { if (vid.parentNode) vid.remove(); } catch (_e) {}
-                }
                 vid.addEventListener('playing', function () { vid.style.opacity = '1'; }, { once: true });
                 if (HlsLib && HlsLib.isSupported()) {
-                  var h = new HlsLib({ enableWorker: false, lowLatencyMode: true, startLevel: 0, capLevelToPlayerSize: true, maxBufferLength: 3, maxMaxBufferLength: 5, backBufferLength: 0, liveSyncDurationCount: 2, manifestLoadingTimeOut: 4000 });
+                  var h = new HlsLib({ enableWorker: false, lowLatencyMode: true, startLevel: 0, maxBufferLength: 3, maxMaxBufferLength: 5 });
                   tileHlsInstances.push(h);
                   h.loadSource(job.cam.url);
                   h.attachMedia(vid);
                   h.on(HlsLib.Events.MANIFEST_PARSED, function () { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); });
-                  h.on(HlsLib.Events.ERROR, function (_ev, data) { if (data && data.fatal) { try { h.destroy(); } catch (_e) {} dropToSnap(); } });
-                  staggerTimers.push(setTimeout(function () { if (vid.readyState < 2) { try { h.destroy(); } catch (_e) {} dropToSnap(); } }, 5000));
-                } else if (vid.canPlayType && vid.canPlayType('application/vnd.apple.mpegurl')) {
-                  vid.src = job.cam.url;
-                  vid.onerror = dropToSnap;
-                  var pr2 = vid.play(); if (pr2 && pr2.catch) pr2.catch(dropToSnap);
-                } else {
-                  dropToSnap();
+                  h.on(HlsLib.Events.ERROR, function (_ev, data) { if (data && data.fatal) { try { h.destroy(); vid.remove(); } catch (_e) {} } });
                 }
-              }, 25 + hi * 40);
+              }, 80 + hi * 150);
               staggerTimers.push(tid);
             });
           });
@@ -1181,6 +1132,12 @@
         if (focusTimer) { clearInterval(focusTimer); focusTimer = null; }
         if (focusHls) { try { focusHls.destroy(); } catch (_e) {} focusHls = null; }
         if (localStream) { try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_e) {} localStream = null; }
+        var stg = document.getElementById('focus-stage');
+        if (stg) {
+          var imgs = stg.querySelectorAll('img');
+          for (var i = 0; i < imgs.length; i++) imgs[i].src = '';
+          stg.textContent = '';
+        }
       }
 
       function openFocus(list, idx) {
@@ -1201,45 +1158,32 @@
         var stg = document.getElementById('focus-stage');
         stg.textContent = '';
 
-        if (c.mode === 'hls' && c.url && canPlayH264Mse) {
+        // Prefer HD Live Motion MJPEG stream in Focus Modal (works on ALL engines with zero H.264/YouTube popups!)
+        var hdMotionUrl = buildServerMotionUrl(c, true);
+        if (c.mode === 'hls' && canPlayH264Mse && !c.serverOnlyHls && c.url) {
           var vEl = document.createElement('video');
-          vEl.id = 'focus-live-vid';
-          vEl.controls = true;
-          vEl.autoplay = true;
-          vEl.muted = true;
-          vEl.playsInline = true;
+          vEl.controls = true; vEl.autoplay = true; vEl.muted = true; vEl.playsInline = true;
           stg.appendChild(vEl);
-          function focusHlsFallback() {
-            var fbU = c.fallbackImg || '';
-            if (!fbU) return;
-            var sF = fbU.indexOf('?') !== -1 ? '&' : '?';
-            stg.textContent = '';
-            var imgF = mk('img', { id: 'focus-live-img', referrerpolicy: 'no-referrer', src: fbU + sF + 't=' + Date.now(), alt: c.name });
-            stg.appendChild(imgF);
-            focusTimer = setInterval(function () {
-              if (!document.hidden && imgF.isConnected) imgF.src = fbU + sF + 't=' + Date.now();
-            }, 1800);
-          }
           loadHlsJsOnce(function (HlsLib) {
             if (HlsLib && HlsLib.isSupported() && vEl.isConnected) {
               focusHls = new HlsLib({ enableWorker: false, lowLatencyMode: true });
               focusHls.loadSource(c.url);
               focusHls.attachMedia(vEl);
-              focusHls.on(HlsLib.Events.ERROR, function (_e, d) { if (d && d.fatal) focusHlsFallback(); });
-            } else if (vEl.canPlayType && vEl.canPlayType('application/vnd.apple.mpegurl')) {
-              vEl.src = c.url;
-              vEl.onerror = focusHlsFallback;
-            } else {
-              focusHlsFallback();
             }
           });
-        } else if (c.mode === 'iframe' && isSafeHttpUrl(c.url)) {
-          var ifr3 = mk('iframe', { src: c.url, referrerpolicy: 'strict-origin-when-cross-origin', allow: 'autoplay' });
-          ifr3.style.cssText = 'width:100%;height:100%;border:none;';
-          stg.appendChild(mk('div', { className: 'yt-shield-wrap is-focus' }, [ifr3, mk('div', { className: 'yt-shield-glass' })]));
+        } else if (hdMotionUrl) {
+          var poster = camPosterUrl(c);
+          if (poster && poster !== hdMotionUrl) {
+            var bgIm = mk('img', { src: poster, referrerpolicy: 'no-referrer', alt: c.name });
+            bgIm.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:0;';
+            stg.appendChild(bgIm);
+          }
+          var mIm = mk('img', { src: hdMotionUrl, alt: c.name });
+          mIm.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;object-fit:contain;';
+          stg.appendChild(mIm);
         } else {
           var sgId = c.sgCameraId || (String(c.id || '').indexOf('SG-') === 0 ? String(c.id).slice(3) : '');
-          var imgU = (sgId && sgFreshUrlMap[sgId]) ? sgFreshUrlMap[sgId] : (c.fallbackImg || c.url);
+          var imgU = (sgId && sgFreshUrlMap[sgId]) ? sgFreshUrlMap[sgId] : camPosterUrl(c);
           var sep = imgU.indexOf('?') !== -1 ? '&' : '?';
           var imgL = mk('img', { id: 'focus-live-img', referrerpolicy: 'no-referrer', src: sgId ? imgU : (imgU + sep + 't=' + Date.now()), alt: c.name });
           stg.appendChild(imgL);
@@ -1252,7 +1196,7 @@
                 imgL.src = imgU + sep + 't=' + Date.now();
               }
             }
-          }, 1600);
+          }, Math.max(2500, Math.min(8000, Number(c.cadenceMs || 3500))));
         }
       }
 
@@ -1277,37 +1221,30 @@
               renderGrid();
             } else {
               document.getElementById('page-indicator').textContent = 'Page ' + (page + 1) + ' / ' + totalPages;
-              document.getElementById('status-left').textContent =
-                'MATRIX ' + cols + '×' + rows + ' (ALL ' + curTiles + ' LIVE SIMULTANEOUSLY · ' + list.length + ' matched / ' + getAllCams().length + ' global cams) · Auto-Play: ' + (autoPlayLive ? 'ZERO-FREEZE LIVE ON' : 'PAUSED') + ' · Global IP Feeds: ' + dynamicCams.length;
               updateIpBadgesInDom();
             }
-          }, 280);
+          }, 300);
         }
 
-        // A. Native Python Server Zero-CORS Global Feed Aggregator (HK TD XML 75 + SG LTA 90 + Finland 60 + Austin 50 + Calgary 50)
         fetch('/api/global-feeds' + (forceServer ? '?force=1' : ''))
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (d && Array.isArray(d.cameras) && d.cameras.length) {
-              d.cameras.forEach(function (c) {
-                if (c.sgCameraId && c.url) sgFreshUrlMap[String(c.sgCameraId)] = String(c.url);
-              });
+              d.cameras.forEach(function (c) { if (c.sgCameraId && c.url) sgFreshUrlMap[String(c.sgCameraId)] = String(c.url); });
               addBatch(d.cameras);
             }
           }).catch(function () {});
 
-        // B. Direct Browser-Side Singapore LTA (all 90 live expressway IP cams)
         fetch('https://api.data.gov.sg/v1/transport/traffic-images')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             var arr = (d && d.items && d.items[0] && d.items[0].cameras) || [];
             addBatch(arr.slice(0, 90).map(function (c) {
               if (c && c.camera_id && c.image) sgFreshUrlMap[String(c.camera_id)] = String(c.image);
-              return { id: 'SG-' + c.camera_id, sgCameraId: String(c.camera_id), name: 'Singapore LTA · Expressway Cam #' + c.camera_id, cat: 'TRAFFIC', reg: 'ASIA · SG', mode: 'snapshot', url: c.image };
+              return { id: 'SG-' + c.camera_id, sgCameraId: String(c.camera_id), name: 'Singapore LTA · Expressway Cam #' + c.camera_id, cat: 'TRAFFIC', reg: 'ASIA · SG', mode: 'snapshot', cadenceMs: 18000, url: c.image };
             }));
           }).catch(function () {});
 
-        // C. Direct Finland Digitraffic (60 Nordic highway IP cams)
         fetch('https://tie.digitraffic.fi/api/weathercam/v1/stations', { headers: { Accept: 'application/json' } })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
@@ -1318,16 +1255,15 @@
               var pr = f[i] && f[i].properties;
               if (!pr || pr.collectionStatus !== 'GATHERING') continue;
               var pid = (pr.presets && pr.presets[0] && pr.presets[0].id) || (pr.id + '01');
-              out.push({ id: 'FI-' + pid, name: 'Finland Highway · ' + String(pr.name || pr.id).replace(/_/g, ' '), cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', url: 'https://weathercam.digitraffic.fi/' + pid + '.jpg' });
+              out.push({ id: 'FI-' + pid, name: 'Finland Highway · ' + String(pr.name || pr.id).replace(/_/g, ' '), cat: 'TRAFFIC', reg: 'EUROPE · FI', mode: 'snapshot', cadenceMs: 28000, url: 'https://weathercam.digitraffic.fi/' + pid + '.jpg' });
             }
             addBatch(out);
           }).catch(function () {});
 
-        // D. California Caltrans 9 Districts (150+ live US freeway IP/HLS cams!)
         [
-          ['d7', 'LA', 24], ['d4', 'SF Bay', 20], ['d11', 'San Diego', 18],
-          ['d3', 'Sacramento', 16], ['d12', 'Orange Cty', 16], ['d6', 'Fresno', 14],
-          ['d8', 'Inland CA', 14], ['d5', 'Central Coast', 14], ['d10', 'Stockton', 14]
+          ['d7', 'LA', 24, true], ['d4', 'SF Bay', 18, false], ['d11', 'San Diego', 16, false],
+          ['d3', 'Sacramento', 14, false], ['d12', 'Orange Cty', 14, false],
+          ['d8', 'Inland CA', 12, false], ['d5', 'Central Coast', 12, false], ['d10', 'Stockton', 12, false]
         ].forEach(function (cfg) {
           var code = cfg[0].toUpperCase();
           var suffix = code.length === 2 ? ('D0' + code.slice(1)) : code;
@@ -1344,119 +1280,107 @@
                 var jpg = String((c.imageData && c.imageData.static && c.imageData.static.currentImageURL) || '').trim();
                 if (!hlsU && !jpg) continue;
                 var nm = (c.location && (c.location.locationName || c.location.nearbyPlace)) || ('Cam ' + c.index);
-                out.push({ id: 'CA-' + cfg[0] + '-' + c.index, name: 'USA ' + cfg[1] + ' · ' + String(nm).slice(0, 32), cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: (hlsU && canPlayH264Mse) ? 'hls' : 'snapshot', url: (hlsU && canPlayH264Mse) ? hlsU : (jpg || hlsU), fallbackImg: jpg || '' });
+                var useHls = Boolean(hlsU) && (cfg[3] || serverCaps.ffmpeg);
+                out.push({ id: 'CA-' + cfg[0] + '-' + c.index, name: 'USA ' + cfg[1] + ' · ' + String(nm).slice(0, 32), cat: 'TRAFFIC', reg: 'AMERICAS · US-CA', mode: useHls ? 'hls' : 'snapshot', serverOnlyHls: !cfg[3], isMotion: useHls, cadenceMs: 4500, url: useHls ? hlsU : (jpg || hlsU), fallbackImg: jpg || '' });
               }
               addBatch(out);
             }).catch(function () {});
         });
 
-        // E. Austin, Texas Municipal Street IP CCTVs (50)
         fetch("https://data.austintexas.gov/resource/b4k4-adkb.json?$limit=50&$where=camera_status='TURNED_ON'")
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (arr) {
             if (!Array.isArray(arr)) return;
             addBatch(arr.filter(function (c) { return c && c.screenshot_address; }).map(function (c) {
-              return { id: 'TX-' + c.camera_id, name: 'Austin TX · ' + String(c.location_name || c.landmark || c.camera_id).slice(0, 34), cat: 'TRAFFIC', reg: 'AMERICAS · US-TX', mode: 'snapshot', url: c.screenshot_address };
+              return { id: 'TX-' + c.camera_id, name: 'Austin TX · ' + String(c.location_name || c.landmark || c.camera_id).slice(0, 34), cat: 'TRAFFIC', reg: 'AMERICAS · US-TX', mode: 'snapshot', cadenceMs: 3500, url: c.screenshot_address };
             }));
           }).catch(function () {});
 
-        // F. Calgary, Canada Municipal IP CCTVs (50)
         fetch('https://data.calgary.ca/resource/k7p9-kppz.json?$limit=50')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (arr) {
             if (!Array.isArray(arr)) return;
             addBatch(arr.filter(function (c) { return c && c.camera_url && c.camera_url.url; }).map(function (c, i) {
-              return { id: 'CGY-' + i, name: 'Calgary CA · ' + String(c.camera_location || ('Cam ' + i)).slice(0, 34), cat: 'TRAFFIC', reg: 'AMERICAS · CA', mode: 'snapshot', url: c.camera_url.url };
+              return { id: 'CGY-' + i, name: 'Calgary CA · ' + String(c.camera_location || ('Cam ' + i)).slice(0, 34), cat: 'TRAFFIC', reg: 'AMERICAS · CA', mode: 'snapshot', cadenceMs: 4500, url: c.camera_url.url };
             }));
           }).catch(function () {});
       }
 
+      // ZERO-LAG ADAPTIVE REFRESH ENGINE (max 4 concurrent image decodes, honors each server's real update cadence!)
       function scheduleRefresh() {
         if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
-        if (refreshMs > 0) {
-          var tickMs = Math.max(260, Math.round(refreshMs / 4));
-          refreshTimer = setInterval(function () {
-            if (document.hidden || !document.getElementById('focus-backdrop').hidden || !autoPlayLive) return;
-            refreshSgLtaMap();
-            var imgs = Array.from(document.querySelectorAll('#monitor-grid img[data-snap-base]')).filter(function (im) {
-              if (!im.getAttribute('data-snap-base')) return false;
-              var slot = im.parentNode;
-              if (slot && slot.querySelector('iframe, video')) return false;
-              return (!tileObserver || visibleTileSet.has(im));
-            });
-            if (!imgs.length) return;
-            var batchSize = Math.min(18, imgs.length);
-            var ts = Date.now();
-            for (var k = 0; k < batchSize; k++) {
-              var im = imgs[(refreshCursor + k) % imgs.length];
-              if (im.dataset.inflight === '1') continue;
-              if (im.getAttribute('data-mjpeg') === '1') continue;
-              var isSp = im.getAttribute('data-space') === '1';
-              var lastUp = Number(im.dataset.lastUp || 0);
-              if (isSp && (ts - lastUp) < 45000) continue;
-              var sgId = im.getAttribute('data-sg-id');
-              var nextUrl = '';
-              if (sgId && sgFreshUrlMap[sgId]) {
-                nextUrl = sgFreshUrlMap[sgId];
-                if (im.src === nextUrl) continue;
-              } else {
-                var base = im.getAttribute('data-snap-base');
-                if (!base) continue;
-                var sep = base.indexOf('?') !== -1 ? '&' : '?';
-                nextUrl = isSp ? base : (base + sep + 't=' + ts);
-              }
-              im.dataset.inflight = '1';
-              im.dataset.lastUp = String(ts);
-              (function (targetImg, url) {
-                var done = false;
-                var pre = new Image();
-                pre.referrerPolicy = 'no-referrer';
-                pre.decoding = 'async';
-                var stallTimer = setTimeout(function () {
-                  if (done) return;
-                  done = true;
-                  targetImg.dataset.inflight = '0';
-                  var sc = Number(targetImg.dataset.stalls || 0) + 1;
-                  targetImg.dataset.stalls = String(sc);
-                  if (sc >= 3) targetImg.dispatchEvent(new Event('error'));
-                }, 4200);
-                pre.onload = function () {
-                  if (done) return;
-                  done = true;
-                  clearTimeout(stallTimer);
-                  targetImg.dataset.inflight = '0';
-                  targetImg.dataset.stalls = '0';
-                  if (pre.naturalWidth < 32) return;
-                  if (typeof pre.decode === 'function') {
-                    pre.decode().then(function () {
-                      requestAnimationFrame(function () { targetImg.src = pre.src; });
-                    }).catch(function () { targetImg.src = pre.src; });
-                  } else {
-                    targetImg.src = pre.src;
-                  }
-                };
-                pre.onerror = function () {
-                  if (done) return;
-                  done = true;
-                  clearTimeout(stallTimer);
-                  targetImg.dataset.inflight = '0';
-                  var sc = Number(targetImg.dataset.stalls || 0) + 1;
-                  targetImg.dataset.stalls = String(sc);
-                  if (sc >= 2) targetImg.dispatchEvent(new Event('error'));
-                };
-                pre.src = url;
-              })(im, nextUrl);
+        if (refreshMode === 0) return;
+        refreshTimer = setInterval(function () {
+          if (document.hidden || !document.getElementById('focus-backdrop').hidden || !autoPlayLive) return;
+          if (activeInflight >= MAX_INFLIGHT) return;
+          refreshSgLtaMap();
+
+          var imgs = Array.from(document.querySelectorAll('#monitor-grid img[data-snap-base]')).filter(function (im) {
+            if (!im.getAttribute('data-snap-base')) return false;
+            if (im.getAttribute('data-motion') === '1') return false;
+            var slot = im.parentNode;
+            if (slot && slot.querySelector('.tile-live-layer')) return false;
+            return (!tileObserver || visibleTileSet.has(im));
+          });
+          if (!imgs.length) return;
+
+          var ts = Date.now();
+          var launched = 0;
+          for (var step = 0; step < imgs.length && activeInflight < MAX_INFLIGHT && launched < 3; step++) {
+            var im = imgs[(refreshCursor + step) % imgs.length];
+            if (im.dataset.inflight === '1') continue;
+            var camCadence = refreshMode === 1 ? Number(im.getAttribute('data-cadence') || 12000) : refreshMode;
+            var lastUp = Number(im.dataset.lastUp || 0);
+            if ((ts - lastUp) < camCadence) continue;
+
+            var sgId = im.getAttribute('data-sg-id');
+            var nextUrl = '';
+            if (sgId && sgFreshUrlMap[sgId]) {
+              nextUrl = sgFreshUrlMap[sgId];
+              if (im.src === nextUrl) { im.dataset.lastUp = String(ts); continue; }
+            } else {
+              var base = im.getAttribute('data-snap-base');
+              if (!base) continue;
+              var sep = base.indexOf('?') !== -1 ? '&' : '?';
+              nextUrl = camCadence >= 55000 ? base : (base + sep + 't=' + ts);
             }
-            refreshCursor = (refreshCursor + batchSize) % imgs.length;
-          }, tickMs);
-        }
+
+            im.dataset.inflight = '1';
+            im.dataset.lastUp = String(ts);
+            activeInflight++;
+            launched++;
+            (function (targetImg, url) {
+              var done = false;
+              var pre = new Image();
+              pre.referrerPolicy = 'no-referrer';
+              pre.decoding = 'async';
+              var finish = function () {
+                if (done) return false;
+                done = true;
+                targetImg.dataset.inflight = '0';
+                activeInflight = Math.max(0, activeInflight - 1);
+                return true;
+              };
+              var stallTimer = setTimeout(finish, 4200);
+              pre.onload = function () {
+                clearTimeout(stallTimer);
+                if (!finish() || pre.naturalWidth < 32) return;
+                requestAnimationFrame(function () { targetImg.src = pre.src; });
+              };
+              pre.onerror = function () {
+                clearTimeout(stallTimer);
+                finish();
+              };
+              pre.src = url;
+            })(im, nextUrl);
+          }
+          refreshCursor = (refreshCursor + Math.max(1, launched)) % imgs.length;
+        }, 700);
       }
 
       // Controls Wiring
       document.getElementById('btn-open-world').addEventListener('click', function () {
-        fetch('/api/open-world').catch(function () {
-          location.href = 'http://127.0.0.1:8765/index.html?open=world';
-        });
+        fetch('/api/open-world').catch(function () { location.href = 'http://127.0.0.1:8765/index.html?open=world'; });
       });
 
       document.getElementById('sel-preset').addEventListener('change', function (e) {
@@ -1478,7 +1402,7 @@
       document.getElementById('inp-rows').addEventListener('change', syncCustomGrid);
       document.getElementById('sel-cat').addEventListener('change', function () { page = 0; renderGrid(); });
       document.getElementById('inp-search').addEventListener('input', function () { page = 0; renderGrid(); });
-      document.getElementById('sel-refresh').addEventListener('change', function (e) { refreshMs = parseInt(e.target.value, 10) || 0; scheduleRefresh(); });
+      document.getElementById('sel-refresh').addEventListener('change', function (e) { refreshMode = parseInt(e.target.value, 10) || 0; scheduleRefresh(); });
       document.getElementById('btn-prev-page').addEventListener('click', function () { page = Math.max(0, page - 1); renderGrid(); });
       document.getElementById('btn-next-page').addEventListener('click', function () { page += 1; renderGrid(); });
       document.getElementById('btn-rescan').addEventListener('click', function () { discoverGlobalPublicCams(true); });
@@ -1486,44 +1410,37 @@
       document.getElementById('btn-add-priv').addEventListener('click', function () {
         var nm = window.prompt('Authorized Private or Public IP Camera Name:', 'My Authorized IP CCTV');
         if (!nm) return;
-        var u = window.prompt('Camera Snapshot (.jpg/.mjpg), HLS (.m3u8), or Stream URL (stored 100% locally):', 'https://tdcctv.data.one.gov.hk/K107F.JPG');
+        var u = window.prompt('Camera MJPEG (.mjpg), HLS (.m3u8), or Snapshot URL (stored 100% locally):', 'http://77.222.181.11:8080/mjpg/video.mjpg');
         if (!u || !isSafeHttpUrl(u)) return;
-        var md = /\.m3u8/i.test(u) ? 'hls' : (/\.(jpg|jpeg|png|webp|mjpg|cgi)/i.test(u) ? 'snapshot' : 'iframe');
+        var md = /\.m3u8/i.test(u) ? 'hls' : (isMjpegUrl(u) ? 'mjpeg' : 'snapshot');
         savePrivateCam({ name: nm, url: u, mode: md });
         renderGrid();
       });
 
       document.getElementById('btn-local-cam').addEventListener('click', function () {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          window.alert('Camera API unavailable in this environment.');
-          return;
-        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { window.alert('Camera API unavailable.'); return; }
         stopFocus();
         document.getElementById('focus-backdrop').hidden = false;
         document.getElementById('focus-tag').textContent = '● LOCAL COMPUTER / USB WEBCAM (100% ON-DEVICE)';
         document.getElementById('focus-title').textContent = 'Local Device Camera Preview';
         document.getElementById('focus-meta').textContent = 'LOCALHOST 127.0.0.1 · Private on-device preview only.';
         var stg = document.getElementById('focus-stage');
-        stg.textContent = '';
         stg.appendChild(mk('div', { className: 'cam-empty', text: 'Requesting local camera access...' }));
         navigator.mediaDevices.getUserMedia({ video: true, audio: false }).then(function (s) {
           localStream = s;
           stg.textContent = '';
           var v = document.createElement('video');
-          v.autoplay = true;
-          v.muted = true;
-          v.playsInline = true;
-          v.srcObject = s;
+          v.autoplay = true; v.muted = true; v.playsInline = true; v.srcObject = s;
           stg.appendChild(v);
         }).catch(function (err) {
           stg.textContent = '';
-          stg.appendChild(mk('div', { className: 'cam-empty', text: 'Camera unavailable or permission denied (' + (err && err.message || 'denied') + ')' }));
+          stg.appendChild(mk('div', { className: 'cam-empty', text: 'Camera unavailable (' + (err && err.message || 'denied') + ')' }));
         });
       });
 
       document.getElementById('btn-wall-autoplay').addEventListener('click', function () {
         autoPlayLive = !autoPlayLive;
-        this.textContent = autoPlayLive ? '▶ Auto-Play: ON' : '⏸ Auto-Play: OFF';
+        this.textContent = autoPlayLive ? '▶ Live Motion: ON' : '⏸ Live Motion: OFF';
         this.classList.toggle('active', autoPlayLive);
         renderGrid();
       });
@@ -1560,43 +1477,18 @@
           ctrlBtnEl.textContent = collapsed ? '⚙ Controls' : '✕ Hide Controls';
           ctrlBtnEl.classList.toggle('active', !collapsed);
         });
-        if (window.innerWidth <= 760) {
-          ctrlBarEl.classList.add('is-collapsed');
-          ctrlBtnEl.textContent = '⚙ Controls';
-        }
       }
 
-      try {
-        var qp = new URLSearchParams(location.search);
-        var gParam = qp.get('grid');
-        if (gParam && /^(\d+)x(\d+)$/i.test(gParam)) {
-          cols = Math.max(1, Math.min(13, parseInt(RegExp.$1, 10) || 5));
-          rows = Math.max(1, Math.min(13, parseInt(RegExp.$2, 10) || 5));
-          document.getElementById('inp-cols').value = cols;
-          document.getElementById('inp-rows').value = rows;
-          var selP = document.getElementById('sel-preset');
-          if (selP && Array.from(selP.options).some(function (o) { return o.value === (cols + 'x' + rows); })) selP.value = cols + 'x' + rows;
-        }
-        var qParam = qp.get('q');
-        if (qParam) document.getElementById('inp-search').value = qParam;
-        if (qp.get('autoplay') === '0') {
-          autoPlayLive = false;
-          var ab = document.getElementById('btn-wall-autoplay');
-          if (ab) { ab.textContent = '⏸ Auto-Play: OFF'; ab.classList.remove('active'); }
-        }
-      } catch (_eQp) {}
-
-      if (window.innerWidth <= 700 && location.search.indexOf('grid=') === -1) {
-        cols = 2; rows = 3;
-        document.getElementById('inp-cols').value = 2;
-        document.getElementById('inp-rows').value = 3;
-        var spM = document.getElementById('sel-preset');
-        if (spM) spM.value = '2x2';
-      }
-
-      renderGrid();
-      discoverGlobalPublicCams(false);
-      scheduleRefresh();
+      // Probe server live-motion capabilities (ffmpeg + yt-dlp) BEFORE first render so live MJPEG kicks in immediately!
+      fetch('/api/capabilities')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (caps) { if (caps) serverCaps = caps; })
+        .catch(function () {})
+        .finally(function () {
+          renderGrid();
+          discoverGlobalPublicCams(false);
+          scheduleRefresh();
+        });
     })();
   </script>
 </body>
