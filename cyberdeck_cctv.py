@@ -503,6 +503,36 @@ def _fetch_calgary_cams() -> list[dict]:
     return out
 
 
+def _fetch_satellite_cams() -> list[dict]:
+    out = [
+        {"id": "SAT-HIM-FD", "name": "Satellite · JMA Himawari-9 Full-Disk Earth", "cat": "SATELLITE", "reg": "SPACE · GEO", "mode": "snapshot", "cadenceMs": 60000, "url": "https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg"},
+        {"id": "SAT-CIRA-FD", "name": "Satellite · CIRA/RAMMB Hi-Res True-Color Earth", "cat": "SATELLITE", "reg": "SPACE · GEO", "mode": "snapshot", "cadenceMs": 60000, "url": "https://rammb.cira.colostate.edu/ramsdis/online/images/latest_hi_res/himawari-8/full_disk_ahi_true_color.jpg"},
+        {"id": "SAT-SEASIA", "name": "Satellite · Himawari-9 SE-Asia & Philippines", "cat": "SATELLITE", "reg": "SPACE · ASIA", "mode": "snapshot", "cadenceMs": 60000, "url": "https://www.data.jma.go.jp/mscweb/data/himawari/img/se2/se2_trm_0000.jpg"},
+        {"id": "SAT-JP-TRM", "name": "Satellite · Himawari-9 Japan High-Res True-Color", "cat": "SATELLITE", "reg": "SPACE · JP", "mode": "snapshot", "cadenceMs": 60000, "url": "https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_trm_0000.jpg"},
+        {"id": "SAT-PH-PAGASA", "name": "Satellite · DOST-PAGASA Philippines Live IR", "cat": "SATELLITE", "reg": "SPACE · PH", "mode": "snapshot", "cadenceMs": 90000, "url": "https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif"},
+    ]
+    try:
+        raw = _http_get("https://epic.gsfc.nasa.gov/api/natural", accept="application/json", timeout=6.5)
+        arr = json.loads(raw.decode("utf-8", "ignore"))
+        if isinstance(arr, list):
+            for i, ep in enumerate(arr[:4]):
+                dt = str(ep.get("date") or "").split(" ")[0].replace("-", "/")
+                img = str(ep.get("image") or "")
+                if dt and img:
+                    out.append({
+                        "id": f"NASA-EPIC-{i+1}",
+                        "name": f"Satellite · NASA DSCOVR L1 Deep-Space Earth #{i+1}",
+                        "cat": "SATELLITE",
+                        "reg": "SPACE · L1",
+                        "mode": "snapshot",
+                        "cadenceMs": 120000,
+                        "url": f"https://epic.gsfc.nasa.gov/archive/natural/{dt}/jpg/{img}.jpg",
+                    })
+    except Exception:
+        pass
+    return out
+
+
 def fetch_all_server_feeds(force: bool = False) -> list[dict]:
     now = time.time()
     with _FEEDS_LOCK:
@@ -510,7 +540,7 @@ def fetch_all_server_feeds(force: bool = False) -> list[dict]:
             return list(_FEEDS_CACHE["cams"])
 
     cams: list[dict] = []
-    fetchers = [_fetch_hk_td_cams, _fetch_sg_lta_cams, _fetch_finland_cams, _fetch_austin_cams, _fetch_calgary_cams]
+    fetchers = [_fetch_satellite_cams, _fetch_hk_td_cams, _fetch_sg_lta_cams, _fetch_finland_cams, _fetch_austin_cams, _fetch_calgary_cams]
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(fetchers)) as ex:
         futs = [ex.submit(fn) for fn in fetchers]
         for fut in concurrent.futures.as_completed(futs, timeout=9.0):
