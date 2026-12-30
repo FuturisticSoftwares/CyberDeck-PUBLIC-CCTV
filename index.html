@@ -468,8 +468,8 @@
   <div class="wall-shell">
     <header class="wall-topbar">
       <div class="wall-brand">
-        <h1><span>CYBERDECK LIVE INTERNATIONAL CCTV</span> // ZERO-FREEZE GLOBAL MOTION &amp; PUBLIC IP MONITOR</h1>
-        <p>CyberDeckOS PROFESSIONAL v2.2 · Real Simultaneous Continuous Motion (Native MJPEG + FFmpeg Live Engine) · Real Public IPv4 per Camera · Zero YouTube Popups</p>
+        <h1><span>CYBERDECK LIVE INTERNATIONAL CCTV v2.5</span> // SIMULTANEOUS ZERO-LAG GLOBAL SURVEILLANCE &amp; PUBLIC IP MONITOR</h1>
+        <p>CyberDeckOS v3.4.1 · WhiteHatDev | FuturisticSoftwares · Simultaneous 25–30 FPS Native Video + 12–20 FPS Live MJPEG + 550+ Authorized Public Traffic, City &amp; Space Feeds (Full IPv4 / GPS / ASN Telemetry) · Manual Authorized Private/LAN IP Cam Support</p>
       </div>
       <div class="wall-nav-links">
         <button type="button" class="wbtn active" id="btn-open-world" title="Launch CyberWorld 3D OSINT Globe">◎ CyberWorld 3D</button>
@@ -510,13 +510,13 @@
       <label>Sync:
         <select id="sel-refresh">
           <option value="0">Manual / Eco</option>
-          <option value="1" selected>Smart Zero-Lag (Recommended)</option>
-          <option value="3000">Fast (3s)</option>
-          <option value="6000">Balanced (6s)</option>
-          <option value="15000">Eco (15s)</option>
+          <option value="1" selected>⚡ Simultaneous Zero-Lag (All Cams)</option>
+          <option value="2000">🚀 Turbo Simultaneous (2s)</option>
+          <option value="4000">Fast (4s)</option>
+          <option value="10000">Balanced (10s)</option>
         </select>
       </label>
-      <button type="button" class="wbtn active" id="btn-add-priv">+ Add Private / Public IP Cam</button>
+      <button type="button" class="wbtn active" id="btn-add-priv">+ Add My Authorized IP / RTSP Cam</button>
       <button type="button" class="wbtn" id="btn-local-cam">💻 Local Webcam</button>
       <button type="button" class="wbtn" id="btn-rescan">🔍 Rescan Global IP</button>
     </section>
@@ -578,8 +578,8 @@
       var hostIpCache = {};
       var pendingIpHosts = {};
       var activeInflight = 0;
-      var MAX_INFLIGHT = 4; // Strictly prevents CPU/network freezing on VirtualBox!
-      var serverCaps = { ffmpeg: false, ytdlp: false, maxLiveStreams: 8 };
+      var MAX_INFLIGHT = 18; // High-throughput parallel non-blocking image decode pool (zero UI freeze!)
+      var serverCaps = { ffmpeg: false, ytdlp: false, maxLiveStreams: 28 };
       var canPlayH264Mse = Boolean(
         typeof MediaSource !== 'undefined' &&
         MediaSource.isTypeSupported &&
@@ -665,7 +665,7 @@
         return n;
       }
 
-      function isSafeHttpUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
+      function isSafeHttpUrl(u) { return /^(https?|rtsp):\/\//i.test(String(u || '').trim()); }
 
       function isMjpegUrl(u) {
         var s = String(u || '').toLowerCase();
@@ -763,15 +763,18 @@
           var arr = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
           return Array.isArray(arr) ? arr.map(function (c, i) {
             var u = c.streamUrl || c.url || '';
+            var isRtsp = /^rtsp:\/\//i.test(u);
             var mj = Boolean(c.isMjpeg || isMjpegUrl(u));
+            var md = isRtsp ? 'rtsp' : (mj ? 'mjpeg' : (c.mode === 'hls' ? 'hls' : 'snapshot'));
             return {
               id: c.id || ('PRIV-' + i),
-              name: c.name || 'Authorized Private IP Cam',
+              name: c.name || 'My Authorized IP Cam',
+              agency: 'User-Authorized Private / Local Camera',
               cat: 'PRIVATE',
               reg: 'PRIVATE · ' + (c.region || 'IP'),
-              mode: mj ? 'mjpeg' : (c.mode === 'hls' ? 'hls' : 'snapshot'),
-              isMotion: mj || c.mode === 'hls',
-              cadenceMs: 3000,
+              mode: md,
+              isMotion: isRtsp || mj || c.mode === 'hls',
+              cadenceMs: 2000,
               url: u,
               isPrivate: true
             };
@@ -824,14 +827,17 @@
       }
 
       function buildServerMotionUrl(c, isFocus) {
-        var w = isFocus ? 640 : 320;
-        var fps = isFocus ? 10 : 4;
-        if (c.mode === 'mjpeg' && isSafeHttpUrl(c.url)) return c.url;
-        if (c.mode === 'gif' && isSafeHttpUrl(c.url)) return c.url;
+        var w = isFocus ? 720 : 360;
+        var fps = isFocus ? 20 : 12;
+        if (c.mode === 'mjpeg' && /^https?:\/\//i.test(String(c.url || ''))) return c.url;
+        if (c.mode === 'gif' && /^https?:\/\//i.test(String(c.url || ''))) return c.url;
+        if (c.mode === 'rtsp' && /^rtsp:\/\//i.test(String(c.url || '')) && serverCaps.ffmpeg) {
+          return '/api/live-mjpeg?url=' + encodeURIComponent(c.url) + '&w=' + w + '&fps=' + fps;
+        }
         if (c.mode === 'ytlive' && c.ytId && serverCaps.ffmpeg && serverCaps.ytdlp) {
           return '/api/yt-mjpeg?v=' + encodeURIComponent(c.ytId) + '&w=' + w + '&fps=' + fps;
         }
-        if ((c.mode === 'hls' || c.mode === 'mp4live') && isSafeHttpUrl(c.url) && serverCaps.ffmpeg) {
+        if ((c.mode === 'hls' || c.mode === 'mp4live') && /^https?:\/\//i.test(String(c.url || '')) && serverCaps.ffmpeg) {
           return '/api/live-mjpeg?url=' + encodeURIComponent(c.url) + '&w=' + w + '&fps=' + fps + (c.mode === 'mp4live' ? '&loop=1' : '');
         }
         return '';
@@ -914,7 +920,7 @@
         var grid = document.getElementById('monitor-grid');
         var list = getFilteredCams();
         var perPage = Math.max(1, cols * rows);
-        var maxServerMotion = Math.min(perPage, Math.max(6, (serverCaps.maxLiveStreams || 14) - 2));
+        var maxServerMotion = Math.min(perPage, Math.max(12, (serverCaps.maxLiveStreams || 28) - 2));
 
         // On ALL view, weave Live Continuous Motion cams (JP, PH, KR, UK, US, NO) right into the top of Page 1 alongside Global IP Cams!
         if (autoPlayLive && !String(document.getElementById('inp-search').value || '').trim() && document.getElementById('sel-cat').value === 'ALL') {
@@ -938,6 +944,7 @@
         var motionBudgetUsed = 0;
         var pendingMotion = [];
         var pendingNativeHls = [];
+        var pendingNativeMp4 = [];
         var hostsToResolve = [];
 
         grid.textContent = '';
@@ -951,7 +958,8 @@
           var isSpace = c.cat === 'SPACE';
           var sgId = c.sgCameraId || (String(c.id || '').indexOf('SG-') === 0 ? String(c.id).slice(3) : '');
           var isNativeDirectMotion = (c.mode === 'mjpeg' || c.mode === 'gif');
-          var wantsServerMotion = autoPlayLive && !isNativeDirectMotion && (c.mode === 'ytlive' || c.mode === 'mp4live' || (c.mode === 'hls' && (!canPlayH264Mse || c.serverOnlyHls)));
+          var isNativeMp4 = (c.mode === 'mp4live' && canPlayH264Mse && /^https?:\/\//i.test(String(c.url || '')));
+          var wantsServerMotion = autoPlayLive && !isNativeDirectMotion && !isNativeMp4 && (c.mode === 'ytlive' || c.mode === 'rtsp' || c.mode === 'mp4live' || (c.mode === 'hls' && !canPlayH264Mse));
           var motionUrl = '';
           var modeTag = 'IP LIVE';
           var isMotionActive = false;
@@ -959,15 +967,19 @@
           if (autoPlayLive && isNativeDirectMotion) {
             modeTag = c.mode === 'gif' ? 'LIVE RADAR' : 'LIVE MJPEG';
             isMotionActive = true;
-          } else if (autoPlayLive && c.mode === 'hls' && canPlayH264Mse && !c.serverOnlyHls && pendingNativeHls.length < 8) {
-            modeTag = 'LIVE 30FPS';
+          } else if (autoPlayLive && isNativeMp4) {
+            modeTag = '25FPS LIVE';
+            isMotionActive = true;
+            pendingNativeMp4.push({ idx: i, cam: c });
+          } else if (autoPlayLive && c.mode === 'hls' && canPlayH264Mse && pendingNativeHls.length < 20) {
+            modeTag = '30FPS HLS';
             isMotionActive = true;
             pendingNativeHls.push({ idx: i, cam: c });
           } else if (wantsServerMotion && motionBudgetUsed < maxServerMotion) {
             motionUrl = buildServerMotionUrl(c, false);
             if (motionUrl) {
               motionBudgetUsed++;
-              modeTag = 'LIVE MOTION';
+              modeTag = '12FPS LIVE';
               isMotionActive = true;
               pendingMotion.push({ idx: i, url: motionUrl });
             }
@@ -1025,7 +1037,8 @@
             });
             topRow.appendChild(delB);
           }
-          var foot = mk('div', { className: 'cam-tile-foot', text: c.name });
+          var gpsTag = (c.lat != null && c.lon != null && !isNaN(Number(c.lat))) ? (' · GPS ' + Number(c.lat).toFixed(2) + ',' + Number(c.lon).toFixed(2)) : '';
+          var foot = mk('div', { className: 'cam-tile-foot', text: c.name + gpsTag });
           var tile = mk('div', {
             className: 'cam-tile' + (c.contain ? ' contain-fit' : ''),
             tabindex: '0',
@@ -1074,11 +1087,35 @@
 
         document.getElementById('page-indicator').textContent = 'Page ' + (page + 1) + ' / ' + totalPages;
         document.getElementById('status-left').textContent =
-          'MATRIX ' + cols + '×' + rows + ' (' + slice.length + ' LIVE · ' + (motionBudgetUsed + pendingNativeHls.length + slice.filter(function (x) { return x.mode === 'mjpeg' || x.mode === 'gif'; }).length) + ' FULL-MOTION STREAMS · ' + list.length + ' matched / ' + getAllCams().length + ' global) · Engine: ' + (serverCaps.ffmpeg ? 'FFMPEG LIVE MJPEG ZERO-FREEZE' : 'NATIVE ADAPTIVE');
+          'SIMULTANEOUS MATRIX ' + cols + '×' + rows + ' (' + slice.length + ' ALL ACTIVE · ' + (motionBudgetUsed + pendingNativeHls.length + pendingNativeMp4.length + slice.filter(function (x) { return x.mode === 'mjpeg' || x.mode === 'gif'; }).length) + ' FULL-MOTION STREAMS · ' + list.length + ' matched / ' + getAllCams().length + ' official public cams) · Engine: ' + (serverCaps.ffmpeg ? 'NATIVE 30FPS + 12-20FPS LOW-LATENCY MJPEG' : 'NATIVE 30FPS + PARALLEL SYNC');
 
         resolveHostsLive(hostsToResolve);
 
-        // Stagger server-side FFmpeg/YT-DLP Live Motion MJPEG streams gently (220ms apart = ZERO stutter!)
+        // Native GPU-decoded 25-30 FPS MP4 videos (London TfL JamCams — ZERO ffmpeg CPU!)
+        pendingNativeMp4.forEach(function (job, mi) {
+          var tid = setTimeout(function () {
+            if (!autoPlayLive || document.hidden) return;
+            var slot = document.getElementById('tile-slot-' + job.idx);
+            if (!slot) return;
+            var vid = document.createElement('video');
+            vid.className = 'tile-live-layer';
+            vid.autoplay = true;
+            vid.muted = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.preload = 'auto';
+            vid.src = job.cam.url;
+            vid.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 0.2s ease;';
+            vid.addEventListener('playing', function () { vid.style.opacity = '1'; }, { once: true });
+            vid.addEventListener('error', function () { try { vid.remove(); } catch (_e) {} });
+            slot.appendChild(vid);
+            var pr = vid.play();
+            if (pr && pr.catch) pr.catch(function () {});
+          }, 25 + mi * 40);
+          staggerTimers.push(tid);
+        });
+
+        // Fast-launch server-side low-latency 12 FPS MJPEG streams simultaneously (60ms stagger = zero stutter!)
         pendingMotion.forEach(function (job, jIdx) {
           var tid = setTimeout(function () {
             if (!autoPlayLive || document.hidden) return;
@@ -1089,15 +1126,15 @@
               src: job.url,
               alt: 'Live Motion Stream'
             });
-            liveImg.style.cssText = 'opacity:0;transition:opacity 0.25s ease;';
+            liveImg.style.cssText = 'opacity:0;transition:opacity 0.2s ease;';
             liveImg.onload = function () { liveImg.style.opacity = '1'; };
             liveImg.onerror = function () { try { liveImg.remove(); } catch (_e) {} };
             slot.appendChild(liveImg);
-          }, 120 + jIdx * 240);
+          }, 40 + jIdx * 65);
           staggerTimers.push(tid);
         });
 
-        // Native GPU-decoded HLS.js when running inside H.264-capable browser
+        // Native GPU-decoded 30 FPS HLS.js with off-main-thread WebWorker (ZERO UI freeze!)
         if (pendingNativeHls.length && canPlayH264Mse) {
           loadHlsJsOnce(function (HlsLib) {
             pendingNativeHls.forEach(function (job, hi) {
@@ -1110,18 +1147,18 @@
                 vid.autoplay = true;
                 vid.muted = true;
                 vid.playsInline = true;
-                vid.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 0.25s ease;';
+                vid.style.cssText = 'width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 0.2s ease;';
                 slot.appendChild(vid);
                 vid.addEventListener('playing', function () { vid.style.opacity = '1'; }, { once: true });
                 if (HlsLib && HlsLib.isSupported()) {
-                  var h = new HlsLib({ enableWorker: false, lowLatencyMode: true, startLevel: 0, maxBufferLength: 3, maxMaxBufferLength: 5 });
+                  var h = new HlsLib({ enableWorker: true, lowLatencyMode: true, startLevel: 0, maxBufferLength: 3, maxMaxBufferLength: 6 });
                   tileHlsInstances.push(h);
                   h.loadSource(job.cam.url);
                   h.attachMedia(vid);
                   h.on(HlsLib.Events.MANIFEST_PARSED, function () { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); });
                   h.on(HlsLib.Events.ERROR, function (_ev, data) { if (data && data.fatal) { try { h.destroy(); vid.remove(); } catch (_e) {} } });
                 }
-              }, 80 + hi * 150);
+              }, 30 + hi * 55);
               staggerTimers.push(tid);
             });
           });
@@ -1152,21 +1189,45 @@
 
         document.getElementById('focus-backdrop').hidden = false;
         document.getElementById('focus-tag').textContent = '● LIVE ' + (c.reg || c.cat) + ' (' + (focusIdx + 1) + '/' + focusList.length + ')' + (pubIp ? (' · PUBLIC IP: ' + pubIp) : '');
-        document.getElementById('focus-title').textContent = c.name;
-        document.getElementById('focus-meta').textContent = 'PUBLIC IP: ' + (pubIp || 'RESOLVING...') + (host ? (' · HOST: ' + host) : '') + ' · ' + c.cat;
+        document.getElementById('focus-title').textContent = c.name + (c.agency ? (' — ' + c.agency) : '');
+        var gpsInfo = (c.lat != null && c.lon != null && !isNaN(Number(c.lat))) ? (' · GPS: ' + Number(c.lat).toFixed(4) + ', ' + Number(c.lon).toFixed(4)) : '';
+        document.getElementById('focus-meta').textContent = 'PUBLIC IP: ' + (pubIp || 'RESOLVING...') + (host ? (' · HOST: ' + host) : '') + gpsInfo + ' · ' + c.cat;
+
+        // Live asynchronous IP / ISP / ASN / PTR / Geo enrichment in Focus Modal
+        if (pubIp || host) {
+          fetch('/api/cam-intel?ip=' + encodeURIComponent(pubIp || '') + '&host=' + encodeURIComponent(host || ''))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (intel) {
+              var mEl = document.getElementById('focus-meta');
+              if (!intel || !intel.ok || !mEl || document.getElementById('focus-backdrop').hidden) return;
+              var parts = ['IP: ' + intel.ip];
+              if (host) parts.push('HOST: ' + host);
+              if (intel.asn || intel.isp) parts.push('ISP: ' + [intel.asn, intel.isp || intel.org].filter(Boolean).join(' '));
+              if (intel.city || intel.country) parts.push('LOC: ' + [intel.city, intel.country].filter(Boolean).join(', '));
+              if (c.lat != null && c.lon != null) parts.push('GPS: ' + Number(c.lat).toFixed(4) + ',' + Number(c.lon).toFixed(4));
+              else if (intel.lat && intel.lon) parts.push('GEO: ' + Number(intel.lat).toFixed(3) + ',' + Number(intel.lon).toFixed(3));
+              if (intel.ptr) parts.push('PTR: ' + intel.ptr);
+              mEl.textContent = parts.join(' · ');
+            }).catch(function () {});
+        }
 
         var stg = document.getElementById('focus-stage');
         stg.textContent = '';
 
-        // Prefer HD Live Motion MJPEG stream in Focus Modal (works on ALL engines with zero H.264/YouTube popups!)
+        // Prefer Native 30FPS Video / HLS or 20FPS HD Live Motion MJPEG in Focus Modal
         var hdMotionUrl = buildServerMotionUrl(c, true);
-        if (c.mode === 'hls' && canPlayH264Mse && !c.serverOnlyHls && c.url) {
+        if (c.mode === 'mp4live' && canPlayH264Mse && /^https?:\/\//i.test(String(c.url || ''))) {
+          var vMp4 = document.createElement('video');
+          vMp4.controls = true; vMp4.autoplay = true; vMp4.muted = true; vMp4.loop = true; vMp4.playsInline = true; vMp4.src = c.url;
+          stg.appendChild(vMp4);
+          var prM = vMp4.play(); if (prM && prM.catch) prM.catch(function () {});
+        } else if (c.mode === 'hls' && canPlayH264Mse && c.url) {
           var vEl = document.createElement('video');
           vEl.controls = true; vEl.autoplay = true; vEl.muted = true; vEl.playsInline = true;
           stg.appendChild(vEl);
           loadHlsJsOnce(function (HlsLib) {
             if (HlsLib && HlsLib.isSupported() && vEl.isConnected) {
-              focusHls = new HlsLib({ enableWorker: false, lowLatencyMode: true });
+              focusHls = new HlsLib({ enableWorker: true, lowLatencyMode: true });
               focusHls.loadSource(c.url);
               focusHls.attachMedia(vEl);
             }
@@ -1306,7 +1367,7 @@
           }).catch(function () {});
       }
 
-      // ZERO-LAG ADAPTIVE REFRESH ENGINE (max 4 concurrent image decodes, honors each server's real update cadence!)
+      // HIGH-THROUGHPUT SIMULTANEOUS REFRESH ENGINE (18 parallel offscreen image decodes, 250ms tick, zero flicker!)
       function scheduleRefresh() {
         if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
         if (refreshMode === 0) return;
@@ -1326,10 +1387,10 @@
 
           var ts = Date.now();
           var launched = 0;
-          for (var step = 0; step < imgs.length && activeInflight < MAX_INFLIGHT && launched < 3; step++) {
+          for (var step = 0; step < imgs.length && activeInflight < MAX_INFLIGHT && launched < 12; step++) {
             var im = imgs[(refreshCursor + step) % imgs.length];
             if (im.dataset.inflight === '1') continue;
-            var camCadence = refreshMode === 1 ? Number(im.getAttribute('data-cadence') || 12000) : refreshMode;
+            var camCadence = refreshMode === 1 ? Math.min(Number(im.getAttribute('data-cadence') || 8000), 10000) : refreshMode;
             var lastUp = Number(im.dataset.lastUp || 0);
             if ((ts - lastUp) < camCadence) continue;
 
@@ -1361,11 +1422,19 @@
                 activeInflight = Math.max(0, activeInflight - 1);
                 return true;
               };
-              var stallTimer = setTimeout(finish, 4200);
+              var stallTimer = setTimeout(finish, 3800);
               pre.onload = function () {
                 clearTimeout(stallTimer);
                 if (!finish() || pre.naturalWidth < 32) return;
-                requestAnimationFrame(function () { targetImg.src = pre.src; });
+                if (pre.decode) {
+                  pre.decode().then(function () {
+                    requestAnimationFrame(function () { targetImg.src = pre.src; });
+                  }).catch(function () {
+                    requestAnimationFrame(function () { targetImg.src = pre.src; });
+                  });
+                } else {
+                  requestAnimationFrame(function () { targetImg.src = pre.src; });
+                }
               };
               pre.onerror = function () {
                 clearTimeout(stallTimer);
@@ -1375,7 +1444,7 @@
             })(im, nextUrl);
           }
           refreshCursor = (refreshCursor + Math.max(1, launched)) % imgs.length;
-        }, 700);
+        }, 250);
       }
 
       // Controls Wiring
@@ -1408,11 +1477,11 @@
       document.getElementById('btn-rescan').addEventListener('click', function () { discoverGlobalPublicCams(true); });
 
       document.getElementById('btn-add-priv').addEventListener('click', function () {
-        var nm = window.prompt('Authorized Private or Public IP Camera Name:', 'My Authorized IP CCTV');
+        var nm = window.prompt('My Authorized Local/Private or Public IP Camera Name:', 'My Authorized IP CCTV');
         if (!nm) return;
-        var u = window.prompt('Camera MJPEG (.mjpg), HLS (.m3u8), or Snapshot URL (stored 100% locally):', 'http://77.222.181.11:8080/mjpg/video.mjpg');
+        var u = window.prompt('Authorized Camera RTSP (rtsp://...), MJPEG (.mjpg), HLS (.m3u8), or HTTP Snapshot URL (stored 100% locally):', 'http://77.222.181.11:8080/mjpg/video.mjpg');
         if (!u || !isSafeHttpUrl(u)) return;
-        var md = /\.m3u8/i.test(u) ? 'hls' : (isMjpegUrl(u) ? 'mjpeg' : 'snapshot');
+        var md = /^rtsp:\/\//i.test(u) ? 'rtsp' : (/\.m3u8/i.test(u) ? 'hls' : (isMjpegUrl(u) ? 'mjpeg' : 'snapshot'));
         savePrivateCam({ name: nm, url: u, mode: md });
         renderGrid();
       });
